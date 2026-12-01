@@ -7,7 +7,8 @@ from scipy import stats
 from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_score
 
-st.set_page_config(page_title="Aeropuerto: retrasos de vuelos", layout="wide")
+st.set_page_config(page_title="Aeropuerto: análisis de retrasos", page_icon="✈️",
+                   layout="wide")
 
 # ---------------------------------------------------------------
 # Constantes de diseño
@@ -15,6 +16,7 @@ st.set_page_config(page_title="Aeropuerto: retrasos de vuelos", layout="wide")
 COLOR = "#B45309"          # único color fuerte: lo que importa
 GRIS = "#B8BEC4"           # contexto
 PALETA = ["#B45309", "#0F766E", "#6D28D9", "#BE123C", "#1D4ED8", "#65A30D"]
+MIN_GRUPO = 5              # privacidad: no se muestran grupos con menos vuelos
 
 # Metas de referencia (supuestos del proyecto, no cifras oficiales)
 META_RETRASO = 15.0        # minutos de retraso (mediana)
@@ -36,7 +38,7 @@ ACCIONES = {
 
 
 # ---------------------------------------------------------------
-# Datos y cálculos
+# Datos y funciones de apoyo
 # ---------------------------------------------------------------
 @st.cache_data
 def cargar():
@@ -44,6 +46,11 @@ def cargar():
 
 
 df = cargar()
+if "minutos_abordaje_original" not in df.columns:
+    st.error("Falta actualizar el archivo vuelos_limpios.csv en el repositorio "
+             "(debe incluir las columnas de valores originales).")
+    st.stop()
+
 VARS = ["retraso_min", "pasajeros", "minutos_abordaje", "satisfaccion"]
 
 
@@ -84,11 +91,38 @@ def limpiar(ax):
     ax.tick_params(length=0)
 
 
+def fmt_p(p):
+    return "< 0.001" if p < 0.001 else f"{p:.3f}"
+
+
+def tukey(serie):
+    s = serie.dropna()
+    q1, q3 = s.quantile(0.25), s.quantile(0.75)
+    iqr = q3 - q1
+    li, ls = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+    return q1, q3, iqr, li, ls, int(((s < li) | (s > ls)).sum())
+
+
+def caja(ax, x, titulo):
+    estilo = dict(patch_artist=True,
+                  boxprops=dict(facecolor=GRIS, color="#6B7280"),
+                  medianprops=dict(color="black"),
+                  flierprops=dict(marker="o", markerfacecolor=COLOR, markeredgecolor=COLOR))
+    try:
+        ax.boxplot(x.dropna(), orientation="horizontal", **estilo)   # matplotlib >= 3.10
+    except TypeError:
+        ax.boxplot(x.dropna(), vert=False, **estilo)                 # versiones anteriores
+    ax.set_yticks([])
+    ax.set_title(titulo, loc="left", fontsize=10)
+    limpiar(ax)
+
+
+# Segmentación base (k = 3)
 etq3, sil3 = segmentar(3)
 perfil3 = perfil_segmentos(etq3)
 nombres3 = nombrar_k3(perfil3)
 
-# Modelo del simulador: retraso ~ pasajeros + refuerzo + lluvia + franja
+# Modelo múltiple (para el simulador): retraso ~ pasajeros + refuerzo + lluvia + franja
 A = np.column_stack([
     np.ones(len(df)), df["pasajeros"], df["refuerzo_en_tierra"], df["llueve"],
     (df["franja"] == "Tarde").astype(int), (df["franja"] == "Noche").astype(int)])
@@ -96,318 +130,556 @@ coef, *_ = np.linalg.lstsq(A, df["retraso_min"].to_numpy(), rcond=None)
 pred = A @ coef
 ss_res = float(((df["retraso_min"] - pred) ** 2).sum())
 ss_tot = float(((df["retraso_min"] - df["retraso_min"].mean()) ** 2).sum())
-r2 = 1 - ss_res / ss_tot
-r2_aj = 1 - (1 - r2) * (len(df) - 1) / (len(df) - A.shape[1])
+r2m = 1 - ss_res / ss_tot
+r2_aj = 1 - (1 - r2m) * (len(df) - 1) / (len(df) - A.shape[1])
 
-con = df.loc[df["refuerzo_en_tierra"] == 1, "retraso_min"]
+# Pruebas estadísticas globales (U4)
 sin = df.loc[df["refuerzo_en_tierra"] == 0, "retraso_min"]
+con = df.loc[df["refuerzo_en_tierra"] == 1, "retraso_min"]
+lev_p = stats.levene(sin, con).pvalue
+iguales = lev_p > 0.05
+res_t = stats.ttest_ind(sin, con, equal_var=iguales, alternative="greater")
+res_t2 = stats.ttest_ind(sin, con, equal_var=iguales)
+ci_t = res_t2.confidence_interval(0.95)
 dif_global = sin.mean() - con.mean()
-p_global = stats.ttest_ind(sin, con, equal_var=True, alternative="greater").pvalue
+p_global = res_t.pvalue
+n1, n2 = len(sin), len(con)
+sp = np.sqrt(((n1 - 1) * sin.var(ddof=1) + (n2 - 1) * con.var(ddof=1)) / (n1 + n2 - 2))
+d_cohen = dif_global / sp
+mw_p = stats.mannwhitneyu(sin, con, alternative="greater").pvalue
+sh_sin, sh_con = stats.shapiro(sin).pvalue, stats.shapiro(con).pvalue
+
+reg = stats.linregress(df["pasajeros"], df["retraso_min"])
+t_crit = stats.t.ppf(0.975, len(df) - 2)
+ic_pend = (reg.slope - t_crit * reg.stderr, reg.slope + t_crit * reg.stderr)
+resid = df["retraso_min"] - (reg.intercept + reg.slope * df["pasajeros"])
+sh_res = stats.shapiro(resid).pvalue
 
 # ---------------------------------------------------------------
 # Encabezado
 # ---------------------------------------------------------------
-st.title("Los vuelos con personal extra en tierra se retrasan menos: ahí conviene reforzar")
+st.title("✈️ Aeropuerto regional: panel de análisis de retrasos")
 st.caption(
-    "Panel para el gerente de operaciones de un aeropuerto regional. "
-    "**Datos simulados con fines académicos**: los resultados muestran el método, "
-    "no la realidad de un aeropuerto. Las metas son supuestos del proyecto."
-)
-
-with st.expander("Sobre este proyecto (clic para leer)"):
-    st.markdown(f"""
-**Situación.** Un aeropuerto regional tiene vuelos que salen con retraso, pero no
-sabe qué factores pesan más ni dónde conviene reforzar la operación.
-
-**Pregunta de decisión.** ¿Qué factores explican los retrasos y dónde conviene
-reforzar primero (personal en tierra, franjas horarias o aerolíneas)?
-
-**Datos.** {len(df)} vuelos **simulados** con semilla fija (reproducibles), sin
-datos personales. Se generaron con faltantes y errores de captura a propósito, y
-se limpiaron con imputación por mediana, capping de errores extremos y
-estandarización z-score. Los retrasos grandes por tormenta son reales y se
-conservaron.
-
-**Análisis.**
-- *Estadística descriptiva:* medidas, histogramas, diagramas de caja y regla de
-  Tukey (IQR) para distinguir errores de datos reales.
-- *Inferencia:* prueba t con intervalo de confianza al 95 % (con personal extra
-  contra sin personal extra) y regresión con correlación de Pearson (pasajeros
-  contra retraso), con supuestos verificados.
-- *K-means:* segmentos de vuelos, con k elegido por el coeficiente de silueta.
-
-**Cómo usar el panel.**
-1. *Filtros* (barra lateral): aerolínea, franja horaria y número de pasajeros;
-   actualizan las tarjetas y las secciones 1 y 2.
-2. *Comparador* (sección 2): elige cómo agrupar y qué métrica comparar.
-3. *Slider de k* (sección 3): cambia el número de segmentos y mira cómo varía la
-   silueta. Las acciones están definidas para k = 3.
-4. *Simulador* (sección 4): captura las condiciones de un vuelo y obtén su
-   retraso esperado, con y sin personal extra.
-
-**Ética y privacidad.** No se usan datos de personas reales. Los nombres y
-códigos se enmascaran, no se muestran grupos con menos de 5 vuelos y las
-transformaciones quedan registradas en una bitácora (ver la sección 6).
-
-**Límites.** Los datos son simulados: los resultados validan el método, no la
-realidad de un aeropuerto. Los resultados muestran asociaciones, no causalidad.
-""")
+    "Aplicación web para explorar qué factores retrasan los vuelos y dónde conviene "
+    "reforzar la operación · Análisis y Exploración de Datos (INC-2505) · "
+    "**Datos simulados con fines académicos**")
+st.caption("Cada pestaña corresponde a una unidad del curso. Los filtros de la barra "
+           "lateral actúan sobre la pestaña U2.")
 
 # ---------------------------------------------------------------
 # Filtros (barra lateral)
 # ---------------------------------------------------------------
-st.sidebar.header("Filtros")
+st.sidebar.header("Filtros (U2)")
 aerolineas = sorted(df["aerolinea"].unique())
 franjas = ["Mañana", "Tarde", "Noche"]
 f_aer = st.sidebar.multiselect("Aerolínea", aerolineas, default=aerolineas)
 f_fra = st.sidebar.multiselect("Franja horaria", franjas, default=franjas)
 pmin, pmax = int(df["pasajeros"].min()), int(df["pasajeros"].max())
 f_pas = st.sidebar.slider("Pasajeros por vuelo", pmin, pmax, (pmin, pmax))
-st.sidebar.caption("Los filtros actualizan las tarjetas y las gráficas de las "
-                   "secciones 1 y 2.")
+st.sidebar.caption("Actualizan las tarjetas y las gráficas de la pestaña U2.")
 
 f = df[df["aerolinea"].isin(f_aer)
        & df["franja"].isin(f_fra)
        & df["pasajeros"].between(*f_pas)]
-if len(f) < 10:
-    st.warning("Hay muy pocos vuelos con estos filtros. Amplía la selección.")
-    st.stop()
 
-# ---------------------------------------------------------------
-# Tarjetas KPI
-# ---------------------------------------------------------------
-ret = f["retraso_min"].median()
-punt = (f["retraso_min"] <= 30).mean() * 100
-pct_ref = f["refuerzo_en_tierra"].mean() * 100
-sat = f["satisfaccion"].mean()
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
+    "U1 · Situación y ética", "U2 · Estadística descriptiva", "U3 · Limpieza",
+    "U4 · Inferencia", "U5 · Segmentos", "U6 · Conclusión y simulador"])
 
-k1, k2, k3, k4 = st.columns(4)
-k1.metric("Retraso (mediana)", f"{ret:.0f} min",
-          f"{ret - META_RETRASO:+.0f} min vs meta de {META_RETRASO:.0f}",
-          delta_color="inverse")
-k2.metric("Vuelos con retraso ≤ 30 min", f"{punt:.0f} %",
-          f"{punt - META_PUNTUALES:+.0f} pts vs meta de {META_PUNTUALES:.0f} %")
-k3.metric("Vuelos con personal extra", f"{pct_ref:.0f} %",
-          f"{pct_ref - META_REFUERZO:+.0f} pts vs meta de {META_REFUERZO:.0f} %")
-k4.metric("Satisfacción (promedio)", f"{sat:.1f} / 10",
-          f"{sat - META_SATISFACCION:+.1f} vs meta de {META_SATISFACCION:.0f}")
-st.caption(f"{len(f)} vuelos con los filtros actuales.")
+# ===============================================================
+# U1. Situación, datos y ética
+# ===============================================================
+with tab1:
+    st.header("Situación y datos")
+    st.markdown(
+        "Un aeropuerto regional tiene vuelos que salen con retraso, pero no sabe "
+        "qué factores pesan más ni dónde conviene reforzar la operación.")
+    st.info("**Pregunta de decisión:** ¿qué factores explican los retrasos y dónde "
+            "conviene reforzar primero (personal en tierra, franjas horarias o "
+            "aerolíneas)?")
+    st.markdown(
+        f"**Fuente.** {len(df)} vuelos **simulados** por el autor, con semilla fija "
+        "(reproducibles). Reproducen la estructura de un aeropuerto: distintas "
+        "aerolíneas, franjas, clima y carga de pasajeros, con y sin personal extra "
+        "en tierra. Por eso sirven para medir qué se asocia con el retraso sin "
+        "exponer a nadie. Se incluyeron faltantes y errores de captura a propósito "
+        "para practicar la limpieza.")
 
-# ---------------------------------------------------------------
-# 1. Personal extra y pasajeros
-# ---------------------------------------------------------------
-st.divider()
-st.subheader("1. ¿Qué se asocia con menos retraso?")
-c1, c2 = st.columns(2)
+    st.subheader("Variables y tipos de dato")
+    diccionario = pd.DataFrame({
+        "Variable": ["codigo_vuelo", "jefe_de_turno", "aerolinea", "franja",
+                     "tipo_dia", "tipo_vuelo", "llueve", "refuerzo_en_tierra",
+                     "pasajeros", "minutos_abordaje", "satisfaccion", "retraso_min"],
+        "Qué mide": ["Identificador del vuelo", "Persona responsable del turno",
+                     "Aerolínea (A a D)", "Mañana, tarde o noche",
+                     "Entre semana o fin de semana", "Nacional o internacional",
+                     "Si hubo lluvia", "Si se atendió con personal extra en tierra",
+                     "Pasajeros a bordo", "Tiempo de abordaje", "Satisfacción (1 a 10)",
+                     "Minutos de retraso en la salida"],
+        "Tipo": ["Identificador", "Identificador (texto)", "Categórica nominal",
+                 "Categórica", "Categórica", "Categórica", "Binaria", "Binaria",
+                 "Numérica discreta", "Numérica continua", "Ordinal",
+                 "Numérica continua"],
+        "Dato personal": ["Sí (se enmascara)", "Sí (se enmascara y se seudonimiza)",
+                          "No", "No", "No", "No", "No", "No", "No", "No", "No", "No"],
+    })
+    st.dataframe(diccionario, hide_index=True, width="stretch")
 
-with c1:
-    med = f.groupby("refuerzo_en_tierra")["retraso_min"].median().reindex([0, 1])
-    n_ref = f["refuerzo_en_tierra"].value_counts().reindex([0, 1]).fillna(0).astype(int)
-    fig, ax = plt.subplots(figsize=(5.5, 3.8))
-    etiquetas = ["Sin personal extra", "Con personal extra"]
-    valores = med.fillna(0).to_numpy()
-    barras = ax.bar(etiquetas, valores, color=[GRIS, COLOR], width=0.55)
-    for b, v, ok, n_i in zip(barras, valores, med.notna(), n_ref):
-        if ok:
-            ax.text(b.get_x() + b.get_width() / 2, v + 0.4, f"{v:.0f} min\n(n = {n_i})",
-                    ha="center", fontsize=10)
-    ax.set_ylabel("Retraso mediano (min)")
-    ax.set_ylim(0, max(valores.max() * 1.35, 1))
-    if med.notna().all():
-        ax.set_title(f"Con personal extra el retraso es {med[0] - med[1]:.0f} min menor",
-                     loc="left", fontsize=11)
+    st.header("Protocolo ético")
+    st.markdown("""
+- **Minimización:** solo se usan las variables necesarias para la pregunta.
+- **Enmascaramiento:** los nombres y códigos se muestran con asteriscos.
+- **Seudonimia:** el nombre se reemplaza por un código que no se puede revertir fácilmente.
+- **Grupos pequeños:** no se muestran resultados de grupos con menos de 5 vuelos.
+- **Trazabilidad:** cada transformación de la limpieza queda registrada (pestaña U3).
+- **Uso responsable:** el análisis es del proceso, no de las personas: no sirve para
+  evaluar a un jefe de turno, y las decisiones pasan por revisión humana.
+- **Transparencia:** se declara que los datos son simulados y que los resultados
+  validan el método, no la realidad.
+""")
+
+    st.subheader("Así se ven los datos personales en la aplicación")
+    muestra = df[["codigo_vuelo_mask", "jefe_de_turno_mask", "id_turno",
+                  "aerolinea", "franja", "retraso_min"]].head(8).rename(columns={
+        "codigo_vuelo_mask": "Código de vuelo", "jefe_de_turno_mask": "Jefe de turno",
+        "id_turno": "Seudónimo", "aerolinea": "Aerolínea", "franja": "Franja",
+        "retraso_min": "Retraso (min)"})
+    st.dataframe(muestra, hide_index=True, width="stretch")
+    st.caption("Los nombres de ejemplo son ficticios y, aun así, se tratan como si "
+               "fueran reales. En un caso real, el archivo con nombres se guardaría "
+               "en privado y solo el anonimizado se publicaría.")
+
+    st.subheader("Medidas éticas por unidad")
+    etica = pd.DataFrame({
+        "Unidad": ["U1 Situación y datos", "U2 Descriptiva", "U3 Limpieza",
+                   "U4 Inferencia", "U5 K-means", "U6 Dashboard"],
+        "Medida ética aplicada": [
+            "Datos simulados, sin personas reales; variables clasificadas por "
+            "sensibilidad y propósito académico declarado.",
+            "Se ocultan los grupos con menos de 5 vuelos para evitar identificar "
+            "casos y conclusiones poco confiables.",
+            "Nombres y códigos enmascarados, seudónimo, bitácora de cada cambio y "
+            "los valores reales extremos no se borran.",
+            "Se reportan supuestos que fallan, tamaño del efecto y límites; no se "
+            "presenta una asociación como causa.",
+            "Los segmentos describen vuelos, no personas; sin variables sensibles; "
+            "toda decisión pasa por revisión humana.",
+            "Solo agregados y datos enmascarados; aviso de datos simulados; sin "
+            "descarga de datos crudos."],
+    })
+    st.dataframe(etica, hide_index=True, width="stretch")
+
+# ===============================================================
+# U2. Estadística descriptiva
+# ===============================================================
+with tab2:
+    st.header("Estadística descriptiva")
+    if len(f) < 10:
+        st.warning("Hay muy pocos vuelos con estos filtros. Amplía la selección.")
     else:
-        ax.set_title("Retraso mediano según personal extra", loc="left", fontsize=11)
-    limpiar(ax)
+        # --- Indicadores clave ---
+        ret = f["retraso_min"].median()
+        punt = (f["retraso_min"] <= 30).mean() * 100
+        pct_ref = f["refuerzo_en_tierra"].mean() * 100
+        sat = f["satisfaccion"].mean()
+
+        st.subheader("Indicadores clave")
+        k1, k2, k3, k4 = st.columns(4)
+        k1.metric("Retraso (mediana)", f"{ret:.0f} min",
+                  f"{ret - META_RETRASO:+.0f} min vs meta de {META_RETRASO:.0f}",
+                  delta_color="inverse")
+        k2.metric("Vuelos con retraso ≤ 30 min", f"{punt:.0f} %",
+                  f"{punt - META_PUNTUALES:+.0f} pts vs meta de {META_PUNTUALES:.0f} %")
+        k3.metric("Vuelos con personal extra", f"{pct_ref:.0f} %",
+                  f"{pct_ref - META_REFUERZO:+.0f} pts vs meta de {META_REFUERZO:.0f} %")
+        k4.metric("Satisfacción (promedio)", f"{sat:.1f} / 10",
+                  f"{sat - META_SATISFACCION:+.1f} vs meta de {META_SATISFACCION:.0f}")
+        st.caption(f"{len(f)} vuelos con los filtros actuales. Las metas son "
+                   "supuestos del proyecto.")
+
+        # --- Medidas y Tukey (datos originales, antes de limpiar) ---
+        st.subheader("Medidas descriptivas y regla de Tukey (datos originales)")
+        cols_d = {"Pasajeros": f["pasajeros"],
+                  "Minutos de abordaje": f["minutos_abordaje_original"],
+                  "Satisfacción": f["satisfaccion_original"],
+                  "Retraso (min)": f["retraso_min"]}
+        med_tab = pd.DataFrame({
+            nombre: [s.mean(), s.median(), s.std(), s.min(), s.max(), s.max() - s.min()]
+            for nombre, s in cols_d.items()},
+            index=["Media", "Mediana", "Desv. estándar", "Mínimo", "Máximo", "Rango"]).T.round(1)
+        filas = []
+        for nombre, s in cols_d.items():
+            q1, q3, iqr, li, ls, n_out = tukey(s)
+            filas.append([nombre, round(q1, 1), round(q3, 1), round(iqr, 1),
+                          round(li, 1), round(ls, 1), n_out])
+        tuk_tab = pd.DataFrame(filas, columns=["Variable", "Q1", "Q3", "IQR",
+                                               "Límite inf.", "Límite sup.", "Atípicos"])
+        t1c, t2c = st.columns(2)
+        t1c.dataframe(med_tab, width="stretch")
+        t2c.dataframe(tuk_tab, hide_index=True, width="stretch")
+        st.caption("Si la media es mucho mayor que la mediana, hay valores extremos. "
+                   "Tukey solo los marca como sospechosos: tú decides si son errores "
+                   "o datos reales.")
+
+        # --- Histogramas y cajas ---
+        fig, ax = plt.subplots(2, 2, figsize=(10, 5.2))
+        ab = f["minutos_abordaje_original"].dropna()
+        n_ab = tukey(f["minutos_abordaje_original"])[5]
+        n_re = tukey(f["retraso_min"])[5]
+        ax[0, 0].hist(ab, bins=30, color=GRIS)
+        ax[0, 0].set_title("Minutos de abordaje (histograma)", loc="left", fontsize=10)
+        caja(ax[0, 1], ab, f"Abordaje: {n_ab} valores atípicos según Tukey")
+        ax[1, 0].hist(f["retraso_min"], bins=25, color=GRIS)
+        ax[1, 0].set_title("Retraso (histograma)", loc="left", fontsize=10)
+        caja(ax[1, 1], f["retraso_min"], f"Retraso: {n_re} valores atípicos según Tukey")
+        for a in (ax[0, 0], ax[1, 0]):
+            limpiar(a)
+        plt.tight_layout()
+        st.pyplot(fig)
+        plt.close(fig)
+
+        # --- Qué se asocia con menos retraso ---
+        st.subheader("¿Qué se asocia con menos retraso?")
+        c1, c2 = st.columns(2)
+        with c1:
+            med = f.groupby("refuerzo_en_tierra")["retraso_min"].median().reindex([0, 1])
+            n_ref = f["refuerzo_en_tierra"].value_counts().reindex([0, 1]).fillna(0).astype(int)
+            fig, ax = plt.subplots(figsize=(5.5, 3.8))
+            valores = med.fillna(0).to_numpy()
+            barras = ax.bar(["Sin personal extra", "Con personal extra"], valores,
+                            color=[GRIS, COLOR], width=0.55)
+            for b, v, ok, n_i in zip(barras, valores, med.notna(), n_ref):
+                if ok:
+                    ax.text(b.get_x() + b.get_width() / 2, v + 0.4,
+                            f"{v:.0f} min\n(n = {n_i})", ha="center", fontsize=10)
+            ax.set_ylabel("Retraso mediano (min)")
+            ax.set_ylim(0, max(valores.max() * 1.35, 1))
+            if med.notna().all():
+                ax.set_title(f"Con personal extra el retraso es {med[0] - med[1]:.0f} min menor",
+                             loc="left", fontsize=11)
+            else:
+                ax.set_title("Retraso mediano según personal extra", loc="left", fontsize=11)
+            limpiar(ax)
+            st.pyplot(fig)
+            plt.close(fig)
+        with c2:
+            x = f["pasajeros"].to_numpy()
+            y = f["retraso_min"].to_numpy()
+            fig, ax = plt.subplots(figsize=(5.5, 3.8))
+            ax.scatter(x, y, color=GRIS, s=18)
+            if len(np.unique(x)) > 1:
+                b1, b0 = np.polyfit(x, y, 1)
+                xs = np.linspace(x.min(), x.max(), 50)
+                ax.plot(xs, b0 + b1 * xs, color=COLOR, lw=3)
+                ax.set_title(f"Cada 10 pasajeros más suman {b1 * 10:.1f} min de retraso",
+                             loc="left", fontsize=11)
+            else:
+                ax.set_title("Retraso según pasajeros", loc="left", fontsize=11)
+            ax.set_xlabel("Pasajeros por vuelo")
+            ax.set_ylabel("Retraso (min)")
+            limpiar(ax)
+            st.pyplot(fig)
+            plt.close(fig)
+
+        # --- Comparador ---
+        st.subheader("Compara grupos de vuelos")
+        ca, cb = st.columns([1, 3])
+        with ca:
+            por = st.selectbox("Agrupar por", ["Franja horaria", "Aerolínea", "Tipo de día",
+                                               "Lluvia", "Tipo de vuelo", "Personal extra"])
+            met = st.selectbox("Métrica (mediana)", ["Retraso (min)", "Minutos de abordaje",
+                                                     "Satisfacción (1 a 10)"])
+        col_g = {"Franja horaria": "franja", "Aerolínea": "aerolinea", "Tipo de día": "tipo_dia",
+                 "Lluvia": "llueve", "Tipo de vuelo": "tipo_vuelo",
+                 "Personal extra": "refuerzo_en_tierra"}[por]
+        col_m = {"Retraso (min)": "retraso_min", "Minutos de abordaje": "minutos_abordaje",
+                 "Satisfacción (1 a 10)": "satisfaccion"}[met]
+
+        g = f.groupby(col_g)[col_m].median()
+        n_g = f.groupby(col_g)[col_m].size()
+        if col_g == "llueve":
+            mapa = {0: "Sin lluvia", 1: "Con lluvia"}
+            g.index, n_g.index = g.index.map(mapa), n_g.index.map(mapa)
+        elif col_g == "refuerzo_en_tierra":
+            mapa = {0: "Sin personal extra", 1: "Con personal extra"}
+            g.index, n_g.index = g.index.map(mapa), n_g.index.map(mapa)
+
+        # Privacidad: no se muestran grupos con menos de 5 vuelos
+        ocultos = [i for i in g.index if n_g[i] < MIN_GRUPO]
+        g = g.drop(index=ocultos).sort_values(ascending=False)
+        with cb:
+            if g.empty:
+                st.info("Ningún grupo tiene al menos 5 vuelos con estos filtros.")
+            else:
+                fig, ax = plt.subplots(figsize=(7, 3.4))
+                colores = [COLOR if i == 0 else GRIS for i in range(len(g))]
+                barras = ax.bar(g.index.astype(str), g.to_numpy(), color=colores, width=0.5)
+                for b, v, nombre in zip(barras, g.to_numpy(), g.index):
+                    ax.text(b.get_x() + b.get_width() / 2, v + g.max() * 0.03,
+                            f"{v:.1f}\n(n={n_g[nombre]})", ha="center", va="bottom",
+                            fontsize=9)
+                ax.set_ylim(0, g.max() * 1.35 if g.max() > 0 else 1)
+                ax.set_title(f"{g.index[0]} tiene el valor más alto en {met.lower()}",
+                             loc="left", fontsize=11)
+                limpiar(ax)
+                st.pyplot(fig)
+                plt.close(fig)
+        msg = "Cuidado con los grupos pequeños: una diferencia con pocos vuelos puede ser azar."
+        if ocultos:
+            msg += (f" Se ocultaron {len(ocultos)} grupo(s) con menos de {MIN_GRUPO} "
+                    "vuelos por privacidad y por poca confiabilidad.")
+        st.caption(msg)
+
+# ===============================================================
+# U3. Preparación y limpieza
+# ===============================================================
+with tab3:
+    st.header("Preparación y limpieza de datos")
+    n_imp_ab = int(df["minutos_abordaje_imputado"].sum())
+    n_imp_sa = int(df["satisfaccion_imputado"].sum())
+    n_cap = int(df["minutos_abordaje_capeado"].sum())
+    tope = df["minutos_abordaje"].max()
+
+    st.markdown("Los datos se generaron con problemas de calidad a propósito. Se "
+                "aplicaron tres técnicas, y cada una tiene su justificación:")
+    tecnicas = pd.DataFrame({
+        "Técnica": ["Imputación con la mediana", "Capping (winsorización)",
+                    "Estandarización z-score"],
+        "Qué se hizo": [
+            f"Se rellenaron {n_imp_ab} valores de minutos de abordaje y {n_imp_sa} de "
+            "satisfacción.",
+            f"{n_cap} minutos de abordaje imposibles se limitaron a {tope:.0f} min.",
+            "Se pasaron retraso, pasajeros, abordaje y satisfacción a la misma escala."],
+        "Por qué": [
+            "La mediana no se deja arrastrar por los extremos, y borrar filas "
+            "perdería el resto de la información del vuelo.",
+            "Son errores de captura. Los retrasos grandes NO se tocan: son tormentas reales.",
+            "K-means mide distancias; sin esto, la variable con números más grandes "
+            "dominaría a las demás."],
+    })
+    st.dataframe(tecnicas, hide_index=True, width="stretch")
+
+    st.subheader("Antes y después")
+    filas = []
+    for nombre, antes, desp in [
+            ("Minutos de abordaje", df["minutos_abordaje_original"], df["minutos_abordaje"]),
+            ("Satisfacción", df["satisfaccion_original"], df["satisfaccion"])]:
+        for medida, fa, fd in [("Media", antes.mean(), desp.mean()),
+                               ("Mediana", antes.median(), desp.median()),
+                               ("Desv. estándar", antes.std(), desp.std()),
+                               ("Máximo", antes.max(), desp.max())]:
+            filas.append([nombre, medida, round(fa, 2), round(fd, 2)])
+    st.dataframe(pd.DataFrame(filas, columns=["Variable", "Medida", "Antes", "Después"]),
+                 hide_index=True, width="stretch")
+    st.caption("La mediana casi no cambia: por eso se eligió para imputar. En cambio, "
+               "la media y la desviación sí cambian, porque los errores las "
+               "distorsionaban.")
+
+    fig, ax = plt.subplots(2, 2, figsize=(10, 5.2))
+    caja(ax[0, 0], df["minutos_abordaje_original"], "Minutos de abordaje: antes")
+    caja(ax[0, 1], df["minutos_abordaje"], "Minutos de abordaje: después")
+    ax[1, 0].hist(df["satisfaccion_original"].dropna(), bins=9, color=GRIS)
+    ax[1, 0].set_title("Satisfacción: antes", loc="left", fontsize=10)
+    ax[1, 1].hist(df["satisfaccion"], bins=9, color=GRIS)
+    ax[1, 1].set_title("Satisfacción: después", loc="left", fontsize=10)
+    for a in (ax[1, 0], ax[1, 1]):
+        limpiar(a)
+    plt.tight_layout()
     st.pyplot(fig)
     plt.close(fig)
 
-with c2:
-    x = f["pasajeros"].to_numpy()
-    y = f["retraso_min"].to_numpy()
-    fig, ax = plt.subplots(figsize=(5.5, 3.8))
-    ax.scatter(x, y, color=GRIS, s=18)
-    if len(np.unique(x)) > 1:
-        b1, b0 = np.polyfit(x, y, 1)
-        xs = np.linspace(x.min(), x.max(), 50)
-        ax.plot(xs, b0 + b1 * xs, color=COLOR, lw=3)
-        ax.set_title(f"Cada 10 pasajeros más suman {b1 * 10:.1f} min de retraso",
-                     loc="left", fontsize=11)
-    else:
-        ax.set_title("Retraso según pasajeros", loc="left", fontsize=11)
-    ax.set_xlabel("Pasajeros por vuelo")
-    ax.set_ylabel("Retraso (min)")
-    limpiar(ax)
-    st.pyplot(fig)
-    plt.close(fig)
+    st.subheader("Verificación del z-score")
+    zcols = [c + "_z" for c in VARS]
+    ver = pd.DataFrame({"Media": df[zcols].mean().round(3),
+                        "Desv. estándar": df[zcols].std().round(3)})
+    st.dataframe(ver, width="stretch")
 
-# ---------------------------------------------------------------
-# 2. Comparador por grupo (dos selectores)
-# ---------------------------------------------------------------
-st.divider()
-st.subheader("2. Compara grupos de vuelos")
-ca, cb = st.columns([1, 3])
-with ca:
-    por = st.selectbox("Agrupar por", ["Franja horaria", "Aerolínea", "Tipo de día",
-                                       "Lluvia", "Tipo de vuelo", "Personal extra"])
-    met = st.selectbox("Métrica (mediana)", ["Retraso (min)", "Minutos de abordaje",
-                                             "Satisfacción (1 a 10)"])
-col_g = {"Franja horaria": "franja", "Aerolínea": "aerolinea", "Tipo de día": "tipo_dia",
-         "Lluvia": "llueve", "Tipo de vuelo": "tipo_vuelo",
-         "Personal extra": "refuerzo_en_tierra"}[por]
-col_m = {"Retraso (min)": "retraso_min", "Minutos de abordaje": "minutos_abordaje",
-         "Satisfacción (1 a 10)": "satisfaccion"}[met]
+    st.subheader("Bitácora de limpieza (trazabilidad)")
+    st.markdown(f"""
+- Se eliminaron los campos con nombres y códigos reales del archivo publicado; se
+  crearon versiones enmascaradas y un seudónimo.
+- Imputación con la mediana en minutos de abordaje: {n_imp_ab} valores.
+- Imputación con la mediana en satisfacción: {n_imp_sa} valores.
+- Capping de minutos de abordaje a {tope:.0f} min: {n_cap} errores de captura.
+- No se modificó el retraso: los retrasos grandes son tormentas reales.
+- Estandarización z-score de retraso, pasajeros, abordaje y satisfacción.
+""")
+    st.markdown("**Limitaciones.** El capping lleva el error a un valor razonable, pero "
+                "no recupera el dato real. Imputar con una sola mediana reduce un poco "
+                "la variabilidad.")
 
-g = f.groupby(col_g)[col_m].median()
-n_g = f.groupby(col_g)[col_m].size()
-if col_g == "llueve":
-    mapa = {0: "Sin lluvia", 1: "Con lluvia"}
-    g.index = g.index.map(mapa)
-    n_g.index = n_g.index.map(mapa)
-elif col_g == "refuerzo_en_tierra":
-    mapa = {0: "Sin personal extra", 1: "Con personal extra"}
-    g.index = g.index.map(mapa)
-    n_g.index = n_g.index.map(mapa)
-# Privacidad: no se muestran grupos con menos de 5 vuelos (supresión de grupos pequeños)
-MIN_GRUPO = 5
-ocultos = [i for i in g.index if n_g[i] < MIN_GRUPO]
-g = g.drop(index=ocultos).sort_values(ascending=False)
+# ===============================================================
+# U4. Análisis inferencial
+# ===============================================================
+with tab4:
+    st.header("Análisis inferencial")
 
-with cb:
-    if g.empty:
-        st.info("Ningún grupo tiene al menos 5 vuelos con estos filtros.")
-    else:
-        fig, ax = plt.subplots(figsize=(7, 3.4))
-        colores = [COLOR if i == 0 else GRIS for i in range(len(g))]
-        barras = ax.bar(g.index.astype(str), g.to_numpy(), color=colores, width=0.5)
-        for b, v, nombre in zip(barras, g.to_numpy(), g.index):
-            ax.text(b.get_x() + b.get_width() / 2, v + g.max() * 0.03,
-                    f"{v:.1f}\n(n={n_g[nombre]})", ha="center", va="bottom", fontsize=9)
-        ax.set_ylim(0, g.max() * 1.35 if g.max() > 0 else 1)
-        ax.set_title(f"{g.index[0]} tiene el valor más alto en {met.lower()}",
-                     loc="left", fontsize=11)
+    st.subheader("Prueba t: ¿el personal extra en tierra se asocia con menos retraso?")
+    st.markdown("**H₀:** μ(sin personal extra) − μ(con personal extra) ≤ 0  \n"
+                "**H₁:** μ(sin personal extra) − μ(con personal extra) > 0  \n"
+                "Nivel de significancia: α = 0.05")
+    ta, tb = st.columns([1, 1])
+    with ta:
+        resultados_t = pd.DataFrame({
+            "Concepto": ["Sin personal extra (n, media)", "Con personal extra (n, media)",
+                         "Diferencia de medias", "Prueba usada", "Estadístico t",
+                         "p-valor (una cola)", "IC 95 % de la diferencia",
+                         "d de Cohen", "Mann-Whitney (comprobación), p"],
+            "Resultado": [f"{n1}, {sin.mean():.1f} min", f"{n2}, {con.mean():.1f} min",
+                          f"{dif_global:.1f} min",
+                          "t de Student" if iguales else "t de Welch",
+                          f"{res_t.statistic:.2f}", fmt_p(p_global),
+                          f"({ci_t.low:.1f}, {ci_t.high:.1f}) min", f"{d_cohen:.2f}",
+                          fmt_p(mw_p)]})
+        st.dataframe(resultados_t, hide_index=True, width="stretch")
+        st.caption(f"Supuestos: Shapiro sin personal extra p = {fmt_p(sh_sin)}; "
+                   f"con personal extra p = {fmt_p(sh_con)}; Levene p = {fmt_p(lev_p)}.")
+    with tb:
+        fig, ax = plt.subplots(figsize=(5.5, 3.6))
+        bp = ax.boxplot([sin, con], patch_artist=True, medianprops=dict(color="black"),
+                        flierprops=dict(marker="o", markerfacecolor=GRIS, markeredgecolor=GRIS))
+        ax.set_xticks([1, 2])
+        ax.set_xticklabels(["Sin personal extra", "Con personal extra"])
+        for parche, col in zip(bp["boxes"], [GRIS, COLOR]):
+            parche.set_facecolor(col)
+        ax.set_ylabel("Retraso (min)")
+        ax.set_title("El retraso es menor con personal extra", loc="left", fontsize=11)
         limpiar(ax)
         st.pyplot(fig)
         plt.close(fig)
-msg = ("Cuidado con los grupos pequeños: una diferencia con pocos vuelos puede ser azar.")
-if ocultos:
-    msg += (f" Se ocultaron {len(ocultos)} grupo(s) con menos de {MIN_GRUPO} vuelos "
-            "por privacidad y por poca confiabilidad.")
-st.caption(msg)
+    st.success(
+        f"**Decisión:** como p {fmt_p(p_global)} < 0.05, se rechaza H₀. Los vuelos con "
+        f"personal extra se retrasan {dif_global:.1f} min menos en promedio "
+        f"(IC 95 %: {ci_t.low:.1f} a {ci_t.high:.1f} min).")
 
-# ---------------------------------------------------------------
-# 3. Segmentos de vuelos (K-means con k ajustable)
-# ---------------------------------------------------------------
-st.divider()
-st.subheader("3. Segmentos de vuelos")
-s1, s2 = st.columns([1, 3])
-with s1:
-    k = st.slider("Número de segmentos (k)", 2, 6, 3)
-    etq, sil = segmentar(k)
-    st.metric("Coeficiente de silueta", f"{sil:.3f}")
-    st.caption("Mide qué tan separados quedan los grupos (más alto es mejor). "
-               "Con k = 3 la silueta es la más alta, y además da tres perfiles "
-               "con acciones distintas.")
+    st.subheader("Correlación de Pearson y regresión simple: pasajeros y retraso")
+    ra, rb = st.columns([1, 1])
+    with ra:
+        tabla_reg = pd.DataFrame({
+            "Concepto": ["Correlación de Pearson (r)", "p-valor", "Pendiente (min por pasajero)",
+                         "IC 95 % de la pendiente", "R²", "Shapiro de los residuos, p"],
+            "Resultado": [f"{reg.rvalue:.2f}", fmt_p(reg.pvalue), f"{reg.slope:.3f}",
+                          f"({ic_pend[0]:.3f}, {ic_pend[1]:.3f})", f"{reg.rvalue ** 2:.3f}",
+                          fmt_p(sh_res)]})
+        st.dataframe(tabla_reg, hide_index=True, width="stretch")
+        st.caption(f"Cada 10 pasajeros más se asocian con {reg.slope * 10:.1f} min más de "
+                   f"retraso. El modelo explica solo el {reg.rvalue ** 2 * 100:.0f} % de la "
+                   "variación: es una relación real pero modesta.")
+    with rb:
+        fig, ax = plt.subplots(figsize=(5.5, 3.6))
+        ax.scatter(df["pasajeros"], df["retraso_min"], color=GRIS, s=16)
+        xs = np.linspace(df["pasajeros"].min(), df["pasajeros"].max(), 50)
+        ax.plot(xs, reg.intercept + reg.slope * xs, color=COLOR, lw=3)
+        ax.set_xlabel("Pasajeros por vuelo")
+        ax.set_ylabel("Retraso (min)")
+        ax.set_title("Más pasajeros, más retraso", loc="left", fontsize=11)
+        limpiar(ax)
+        st.pyplot(fig)
+        plt.close(fig)
 
-perfil = perfil_segmentos(etq)
-if k == 3:
-    nombre_seg = nombres3
-else:
-    nombre_seg = {i: f"Segmento {i + 1}" for i in perfil.index}
-
-with s2:
-    fig, ax = plt.subplots(figsize=(7, 3.8))
-    for i in perfil.index:
-        m = etq == i
-        ax.scatter(df.loc[m, "pasajeros"], df.loc[m, "retraso_min"], s=22,
-                   color=PALETA[i % len(PALETA)], label=nombre_seg[i])
-    ax.set_xlabel("Pasajeros por vuelo")
-    ax.set_ylabel("Retraso (min)")
-    if k == 3:
-        ll = [i for i, n in nombre_seg.items() if n == "Llenos y lentos"][0]
-        pct_ll = perfil.loc[ll, "vuelos"] / len(df) * 100
-        ax.set_title(f"El {pct_ll:.0f} % de los vuelos va lleno y sale con retraso",
+    st.subheader("Comprobación: controlando por otras variables")
+    xa, xb = st.columns([1, 1])
+    with xa:
+        nombres_c = ["Intercepto", "Pasajeros (min por pasajero)", "Personal extra (min)",
+                     "Lluvia (min)", "Franja tarde (min)", "Franja noche (min)"]
+        st.dataframe(pd.DataFrame({"Variable": nombres_c, "Coeficiente": coef.round(2)}),
+                     hide_index=True, width="stretch")
+        st.caption(f"R² ajustado = {r2_aj:.2f}. Al controlar por lluvia y franja, el "
+                   "efecto del personal extra se mantiene.")
+    with xb:
+        fig, ax = plt.subplots(figsize=(5.5, 3.4))
+        ax.hist(resid, bins=25, color=GRIS)
+        ax.set_title("Residuos del modelo simple: cola hacia la derecha",
                      loc="left", fontsize=11)
+        ax.set_xlabel("Residuo (min)")
+        limpiar(ax)
+        st.pyplot(fig)
+        plt.close(fig)
+
+    st.subheader("Limitaciones")
+    st.markdown("""
+- **Correlación no implica causalidad:** que el personal extra se asocie con menos retraso
+  no prueba que lo cause (podría haberse asignado a vuelos más fáciles).
+- **Normalidad:** los retrasos tienen cola larga y los residuos no son normales, por eso
+  se agregó la prueba de Mann-Whitney como comprobación.
+- **Datos simulados:** los resultados validan el método, no la realidad de un aeropuerto.
+- **Valores imputados y ajustados:** pueden sesgar levemente las estimaciones.
+""")
+
+# ===============================================================
+# U5. Segmentos (K-means)
+# ===============================================================
+with tab5:
+    st.header("Segmentos de vuelos (K-means)")
+    s1, s2 = st.columns([1, 3])
+    with s1:
+        k = st.slider("Número de segmentos (k)", 2, 6, 3)
+        etq, sil = segmentar(k)
+        st.metric("Coeficiente de silueta", f"{sil:.3f}")
+        st.caption("Mide qué tan separados quedan los grupos (más alto es mejor). Con "
+                   "k = 3 la silueta es la más alta, y además da tres perfiles con "
+                   "acciones distintas. Se agrupa por retraso, pasajeros, abordaje y "
+                   "satisfacción; no se usan variables sensibles.")
+
+    perfil = perfil_segmentos(etq)
+    nombre_seg = nombres3 if k == 3 else {i: f"Segmento {i + 1}" for i in perfil.index}
+
+    with s2:
+        fig, ax = plt.subplots(figsize=(7, 3.8))
+        for i in perfil.index:
+            m = etq == i
+            ax.scatter(df.loc[m, "pasajeros"], df.loc[m, "retraso_min"], s=22,
+                       color=PALETA[i % len(PALETA)], label=nombre_seg[i])
+        ax.set_xlabel("Pasajeros por vuelo")
+        ax.set_ylabel("Retraso (min)")
+        if k == 3:
+            ll = [i for i, n in nombre_seg.items() if n == "Llenos y lentos"][0]
+            pct_ll = perfil.loc[ll, "vuelos"] / len(df) * 100
+            ax.set_title(f"El {pct_ll:.0f} % de los vuelos va lleno y sale con retraso",
+                         loc="left", fontsize=11)
+        else:
+            ax.set_title("Segmentos según pasajeros y retraso", loc="left", fontsize=11)
+        ax.legend(frameon=False, fontsize=9)
+        limpiar(ax)
+        st.pyplot(fig)
+        plt.close(fig)
+
+    tabla = pd.DataFrame({
+        "Segmento": [nombre_seg[i] for i in perfil.index],
+        "Vuelos": perfil["vuelos"].astype(int).to_numpy(),
+        "% del total": (perfil["vuelos"] / len(df) * 100).round(0).astype(int).to_numpy(),
+        "Retraso (min)": perfil["retraso"].round(0).astype(int).to_numpy(),
+        "Pasajeros": perfil["pasajeros"].round(0).astype(int).to_numpy(),
+        "Abordaje (min)": perfil["abordaje"].round(0).astype(int).to_numpy(),
+        "Satisfacción": perfil["satisfaccion"].round(1).to_numpy(),
+        "Con personal extra (%)": (perfil["con_refuerzo"] * 100).round(0).astype(int).to_numpy(),
+    })
+    st.dataframe(tabla, hide_index=True, width="stretch")
+
+    if k == 3:
+        st.markdown("**Acción recomendada por segmento**")
+        for i in perfil.index:
+            st.markdown(f"- **{nombre_seg[i]}:** {ACCIONES[nombre_seg[i]]}")
+        st.caption("Los segmentos describen vuelos, no personas, y son una ayuda para "
+                   "decidir: la decisión final la toma una persona.")
     else:
-        ax.set_title("Segmentos según pasajeros y retraso", loc="left", fontsize=11)
-    ax.legend(frameon=False, fontsize=9)
-    limpiar(ax)
-    st.pyplot(fig)
-    plt.close(fig)
+        st.info("Las acciones recomendadas están definidas para k = 3. "
+                "Vuelve a k = 3 para verlas.")
 
-tabla = pd.DataFrame({
-    "Segmento": [nombre_seg[i] for i in perfil.index],
-    "Vuelos": perfil["vuelos"].astype(int).to_numpy(),
-    "% del total": (perfil["vuelos"] / len(df) * 100).round(0).astype(int).to_numpy(),
-    "Retraso (min)": perfil["retraso"].round(0).astype(int).to_numpy(),
-    "Pasajeros": perfil["pasajeros"].round(0).astype(int).to_numpy(),
-    "Abordaje (min)": perfil["abordaje"].round(0).astype(int).to_numpy(),
-    "Satisfacción": perfil["satisfaccion"].round(1).to_numpy(),
-    "Con personal extra (%)": (perfil["con_refuerzo"] * 100).round(0).astype(int).to_numpy(),
-})
-st.dataframe(tabla, hide_index=True, width="stretch")
+# ===============================================================
+# U6. Conclusión y simulador
+# ===============================================================
+with tab6:
+    st.header("Conclusión y recomendación")
+    st.success("**Mensaje principal:** los vuelos con personal extra en tierra se "
+               "retrasan menos; ahí conviene reforzar primero.")
 
-if k == 3:
-    st.markdown("**Acción recomendada por segmento**")
-    for i in perfil.index:
-        st.markdown(f"- **{nombre_seg[i]}:** {ACCIONES[nombre_seg[i]]}")
-else:
-    st.info("Las acciones recomendadas están definidas para k = 3. "
-            "Vuelve a k = 3 para verlas.")
+    ret_g = df["retraso_min"].median()
+    pct_g = df["refuerzo_en_tierra"].mean() * 100
+    ll_idx = [i for i, n in nombres3.items() if n == "Llenos y lentos"][0]
+    n_ll = int(perfil3.loc[ll_idx, "vuelos"])
 
-# ---------------------------------------------------------------
-# 4. Simulador
-# ---------------------------------------------------------------
-st.divider()
-st.subheader("4. Simula un vuelo")
-m1, m2, m3, m4 = st.columns(4)
-pas_in = m1.slider("Pasajeros", pmin, pmax, 110)
-fra_in = m2.selectbox("Franja horaria", franjas, index=1, key="fra_sim")
-llu_in = m3.radio("¿Llueve?", ["No", "Sí"], horizontal=True)
-ref_in = m4.radio("¿Personal extra?", ["No", "Sí"], horizontal=True)
-
-
-def estimar(pasajeros, franja, lluvia, refuerzo):
-    x = np.array([1, pasajeros, refuerzo, lluvia,
-                  1 if franja == "Tarde" else 0, 1 if franja == "Noche" else 0])
-    return float(coef @ x)
-
-
-lluvia = 1 if llu_in == "Sí" else 0
-est_sin = estimar(pas_in, fra_in, lluvia, 0)
-est_con = estimar(pas_in, fra_in, lluvia, 1)
-est = est_con if ref_in == "Sí" else est_sin
-
-umbral = (perfil3.loc[[i for i, n in nombres3.items() if n == "Ligeros y puntuales"][0], "pasajeros"]
-          + perfil3.loc[[i for i, n in nombres3.items() if n == "Llenos y lentos"][0], "pasajeros"]) / 2
-if lluvia == 1 and fra_in == "Noche":
-    seg_sim = "Tormentas críticas"
-elif pas_in >= umbral:
-    seg_sim = "Llenos y lentos"
-else:
-    seg_sim = "Ligeros y puntuales"
-
-r1, r2c, r3 = st.columns(3)
-r1.metric("Retraso esperado", f"{est:.0f} min")
-r2c.metric("Sin personal extra / con personal extra", f"{est_sin:.0f} / {est_con:.0f} min")
-r3.markdown("Perfil al que más se parece")
-r3.subheader(seg_sim)
-st.write(f"**Acción sugerida:** {ACCIONES[seg_sim]}")
-st.caption(f"Estimación de un modelo de regresión con pasajeros, personal extra, "
-           f"lluvia y franja (R² ajustado = {r2_aj:.2f}). Muestra una asociación, "
-           f"no una garantía.")
-
-# ---------------------------------------------------------------
-# 5. Conclusión y recomendación
-# ---------------------------------------------------------------
-st.divider()
-st.subheader("5. Conclusión y recomendación")
-ret_g = df["retraso_min"].median()
-pct_g = df["refuerzo_en_tierra"].mean() * 100
-ll_idx = [i for i, n in nombres3.items() if n == "Llenos y lentos"][0]
-n_ll = int(perfil3.loc[ll_idx, "vuelos"])
-
-st.markdown(f"""
+    st.markdown(f"""
 1. **Resultado principal.** Los vuelos atendidos con personal extra en tierra se
    retrasan en promedio **{dif_global:.1f} minutos menos** que los demás
    (p = {p_global:.1e}).
@@ -424,53 +696,54 @@ st.markdown(f"""
    tierra para ejecutarlo.
 """)
 
-q1, q2, q3 = st.columns(3)
-with q1:
-    st.markdown("**Lo que sabemos**")
-    st.write("Con personal extra en tierra se asocia un retraso menor, y la "
-             "relación se mantiene al controlar por lluvia y pasajeros.")
-with q2:
-    st.markdown("**Lo que aún no sabemos**")
-    st.write("Si el personal extra causa la mejora o si se asignó a vuelos más "
-             "fáciles. Los datos son simulados y los residuos del modelo no son "
-             "normales.")
-with q3:
-    st.markdown("**Cómo lo sabremos**")
-    st.write("Con el piloto: asignar personal extra a un grupo, comparar contra "
-             "otro grupo y medir de nuevo a las 8 semanas.")
+    q1c, q2c, q3c = st.columns(3)
+    with q1c:
+        st.markdown("**Lo que sabemos**")
+        st.write("Con personal extra en tierra se asocia un retraso menor, y la "
+                 "relación se mantiene al controlar por lluvia y pasajeros.")
+    with q2c:
+        st.markdown("**Lo que aún no sabemos**")
+        st.write("Si el personal extra causa la mejora o si se asignó a vuelos más "
+                 "fáciles. Los datos son simulados y los residuos del modelo no son "
+                 "normales.")
+    with q3c:
+        st.markdown("**Cómo lo sabremos**")
+        st.write("Con el piloto: asignar personal extra a un grupo, comparar contra "
+                 "otro grupo y medir de nuevo a las 8 semanas.")
 
-# ---------------------------------------------------------------
-# 6. Privacidad y ética de los datos
-# ---------------------------------------------------------------
-st.divider()
-st.subheader("6. Privacidad y ética de los datos")
-st.write("Así se protegen los datos en este proyecto. Los nombres de ejemplo son "
-         "ficticios y, aun así, se muestran enmascarados.")
+    st.divider()
+    st.subheader("Simula un vuelo")
+    m1, m2, m3, m4 = st.columns(4)
+    pas_in = m1.slider("Pasajeros", pmin, pmax, 110)
+    fra_in = m2.selectbox("Franja del vuelo", franjas, index=1, key="fra_sim")
+    llu_in = m3.radio("¿Llueve?", ["No", "Sí"], horizontal=True)
+    ref_in = m4.radio("¿Personal extra?", ["No", "Sí"], horizontal=True)
 
-muestra = df[["codigo_vuelo_mask", "jefe_de_turno_mask", "id_turno",
-              "aerolinea", "franja", "retraso_min"]].head(8).rename(columns={
-    "codigo_vuelo_mask": "Código de vuelo", "jefe_de_turno_mask": "Jefe de turno",
-    "id_turno": "Seudónimo", "aerolinea": "Aerolínea", "franja": "Franja",
-    "retraso_min": "Retraso (min)"})
-st.dataframe(muestra, hide_index=True, width="stretch")
+    def estimar(pasajeros, franja, lluvia, refuerzo):
+        x = np.array([1, pasajeros, refuerzo, lluvia,
+                      1 if franja == "Tarde" else 0, 1 if franja == "Noche" else 0])
+        return float(coef @ x)
 
-etica = pd.DataFrame({
-    "Unidad": ["U1 Situación y datos", "U2 Descriptiva", "U3 Limpieza",
-               "U4 Inferencia", "U5 K-means", "U6 Dashboard"],
-    "Medida ética aplicada": [
-        "Datos simulados, sin personas reales; se clasifican las variables por "
-        "sensibilidad y se declara el propósito académico.",
-        "Se ocultan los grupos con menos de 5 vuelos para evitar identificar casos "
-        "y conclusiones poco confiables.",
-        "Nombres y códigos enmascarados, seudónimo en lugar del nombre, bitácora de "
-        "cada cambio, y no se borran los valores reales extremos.",
-        "Se reportan supuestos que fallan, tamaño del efecto y límites; no se "
-        "presenta una asociación como causa.",
-        "Los segmentos describen vuelos, no personas; no se usan variables "
-        "sensibles y toda decisión pasa por revisión humana.",
-        "Solo se muestran agregados y datos enmascarados; aviso de datos "
-        "simulados; sin descarga de datos crudos."],
-})
-st.dataframe(etica, hide_index=True, width="stretch")
-st.caption("En un caso real, el archivo con nombres se guardaría en privado y solo "
-           "el archivo anonimizado se publicaría con la app.")
+    lluvia = 1 if llu_in == "Sí" else 0
+    est_sin = estimar(pas_in, fra_in, lluvia, 0)
+    est_con = estimar(pas_in, fra_in, lluvia, 1)
+    est = est_con if ref_in == "Sí" else est_sin
+
+    umbral = (perfil3.loc[[i for i, n in nombres3.items() if n == "Ligeros y puntuales"][0], "pasajeros"]
+              + perfil3.loc[ll_idx, "pasajeros"]) / 2
+    if lluvia == 1 and fra_in == "Noche":
+        seg_sim = "Tormentas críticas"
+    elif pas_in >= umbral:
+        seg_sim = "Llenos y lentos"
+    else:
+        seg_sim = "Ligeros y puntuales"
+
+    r1, r2c, r3 = st.columns(3)
+    r1.metric("Retraso esperado", f"{est:.0f} min")
+    r2c.metric("Sin personal extra / con personal extra", f"{est_sin:.0f} / {est_con:.0f} min")
+    r3.markdown("Perfil al que más se parece")
+    r3.subheader(seg_sim)
+    st.write(f"**Acción sugerida:** {ACCIONES[seg_sim]}")
+    st.caption(f"Estimación de un modelo de regresión con pasajeros, personal extra, "
+               f"lluvia y franja (R² ajustado = {r2_aj:.2f}). Muestra una asociación, "
+               f"no una garantía.")
