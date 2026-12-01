@@ -1,0 +1,201 @@
+id_vuelo,aerolinea,franja,tipo_dia,tipo_vuelo,llueve,refuerzo_en_tierra,pasajeros,minutos_abordaje,satisfaccion,retraso_min,id_turno,jefe_de_turno_mask,codigo_vuelo_mask,minutos_abordaje_imputado,satisfaccion_imputado,minutos_abordaje_capeado,retraso_min_z,pasajeros_z,minutos_abordaje_z,satisfaccion_z
+1,Aerolínea A,Noche,Entre semana,Nacional,0,0,97,14.0,7.0,14.0,T-2DF2AF,J*** V***** T*****,DC***,0,0,0,-0.5979,-0.4289,-2.3121,-0.1152
+2,Aerolínea B,Tarde,Entre semana,Internacional,0,1,94,22.0,8.0,27.0,T-7DFDAB,C***** C******* C*******,MA***,0,0,0,0.2844,-0.5349,-0.9829,0.738
+3,Aerolínea B,Mañana,Entre semana,Nacional,0,0,62,20.0,8.0,7.0,T-74B0FB,C***** C*** V*****,NK***,0,0,0,-1.073,-1.6659,-1.3152,0.738
+4,Aerolínea B,Noche,Entre semana,Nacional,0,0,98,24.0,7.0,25.0,T-B4C10D,M***** R**** L***,FM***,0,0,0,0.1486,-0.3935,-0.6505,-0.1152
+5,Aerolínea B,Noche,Entre semana,Internacional,1,0,121,32.0,6.0,44.0,T-4AD319,M***** R**** C*******,NS***,0,0,0,1.4381,0.4193,0.6788,-0.9684
+6,Aerolínea C,Noche,Entre semana,Nacional,0,1,74,19.0,5.0,15.0,T-EBDD66,M***** C*** C***,AK***,0,0,0,-0.53,-1.2418,-1.4813,-1.8216
+7,Aerolínea D,Mañana,Entre semana,Internacional,0,0,116,30.0,6.0,8.0,T-BE45FA,J**** O***** C***,GW***,0,0,0,-1.0051,0.2426,0.3464,-0.9684
+8,Aerolínea A,Mañana,Fin de semana,Nacional,0,1,47,15.0,8.0,7.0,T-FB795D,C***** L*** C***,RP***,0,0,0,-1.073,-2.1961,-2.146,0.738
+9,Aerolínea C,Noche,Entre semana,Nacional,0,0,123,22.0,7.0,25.0,T-211487,S**** S**** S****,BT***,0,1,0,0.1486,0.49,-0.9829,-0.1152
+10,Aerolínea A,Noche,Fin de semana,Nacional,0,1,91,31.0,8.0,22.0,T-E33443,S**** C******* F*****,PJ***,0,0,0,-0.055,-0.641,0.5126,0.738
+11,Aerolínea D,Mañana,Entre semana,Internacional,0,0,68,33.0,9.0,13.0,T-9890DA,E**** L*** F*****,LF***,0,0,0,-0.6658,-1.4539,0.8449,1.5913
+12,Aerolínea D,Tarde,Fin de semana,Nacional,0,1,141,43.0,5.0,30.0,T-3ADC90,M**** O***** R******,VP***,0,0,1,0.488,1.1262,2.5066,-1.8216
+13,Aerolínea B,Mañana,Fin de semana,Internacional,0,0,122,33.0,6.0,15.0,T-F4A2FB,R*** S**** M******,ME***,0,0,0,-0.53,0.4547,0.8449,-0.9684
+14,Aerolínea C,Tarde,Entre semana,Nacional,0,0,136,28.0,7.0,23.0,T-F20AEF,A** F***** O*****,GV***,0,0,0,0.0129,0.9495,0.0141,-0.1152
+15,Aerolínea B,Mañana,Entre semana,Internacional,1,0,117,43.0,7.0,75.0,T-70A72E,C***** M****** T*****,KA***,0,0,0,3.5419,0.278,2.5066,-0.1152
+16,Aerolínea C,Mañana,Entre semana,Nacional,1,0,118,28.0,7.0,21.0,T-ADDA01,J*** F***** R****,BS***,1,0,0,-0.1228,0.3133,0.0141,-0.1152
+17,Aerolínea B,Mañana,Fin de semana,Nacional,0,0,96,32.0,8.0,19.0,T-3CC07E,E**** C*** R****,DU***,0,0,0,-0.2586,-0.4642,0.6788,0.738
+18,Aerolínea A,Noche,Entre semana,Internacional,0,1,121,32.0,5.0,25.0,T-62F912,A** T***** M******,NV***,0,0,0,0.1486,0.4193,0.6788,-1.8216
+19,Aerolínea A,Tarde,Entre semana,Nacional,0,0,105,24.0,7.0,17.0,T-5106DB,R*** C*** C***,ML***,0,0,0,-0.3943,-0.1461,-0.6505,-0.1152
+20,Aerolínea A,Mañana,Entre semana,Nacional,0,0,89,22.0,9.0,10.0,T-58AA7E,E**** C******* N******,VF***,0,0,0,-0.8694,-0.7116,-0.9829,1.5913
+21,Aerolínea B,Tarde,Entre semana,Nacional,1,0,102,25.0,7.0,26.0,T-112EBF,M***** L*** N******,NJ***,0,0,0,0.2165,-0.2522,-0.4844,-0.1152
+22,Aerolínea B,Tarde,Entre semana,Internacional,0,0,70,25.0,8.0,17.0,T-63CC8D,P**** C******* S****,DB***,0,0,0,-0.3943,-1.3832,-0.4844,0.738
+23,Aerolínea C,Tarde,Entre semana,Internacional,1,1,107,23.0,7.0,23.0,T-B92761,J*** C*** S****,SA***,0,0,0,0.0129,-0.0755,-0.8167,-0.1152
+24,Aerolínea A,Tarde,Fin de semana,Nacional,0,0,121,31.0,7.0,39.0,T-EC4872,J*** C******* R****,MV***,0,0,0,1.0987,0.4193,0.5126,-0.1152
+25,Aerolínea B,Tarde,Entre semana,Nacional,1,1,112,22.0,7.0,23.0,T-175030,M***** F***** C***,VL***,0,0,0,0.0129,0.1013,-0.9829,-0.1152
+26,Aerolínea B,Mañana,Entre semana,Nacional,0,1,125,30.0,10.0,8.0,T-7DCE6C,E**** S**** S****,RN***,0,0,0,-1.0051,0.5607,0.3464,2.4445
+27,Aerolínea A,Tarde,Entre semana,Nacional,0,0,99,26.0,7.0,20.0,T-A00DFA,J*** V***** R****,MM***,0,0,0,-0.1907,-0.3582,-0.3182,-0.1152
+28,Aerolínea B,Noche,Entre semana,Internacional,0,1,109,30.0,8.0,19.0,T-C70F2B,L**** T***** S****,VD***,0,0,0,-0.2586,-0.0048,0.3464,0.738
+29,Aerolínea B,Tarde,Fin de semana,Internacional,0,0,109,32.0,7.0,22.0,T-8A8B3E,L**** L*** O*****,JS***,0,0,0,-0.055,-0.0048,0.6788,-0.1152
+30,Aerolínea A,Noche,Fin de semana,Nacional,0,0,165,33.0,7.0,32.0,T-1B022E,A** R**** N******,LJ***,0,0,0,0.6237,1.9745,0.8449,-0.1152
+31,Aerolínea A,Mañana,Entre semana,Nacional,0,1,69,20.0,7.0,-2.0,T-F6D3CB,S**** T***** C*******,WW***,0,0,0,-1.6837,-1.4185,-1.3152,-0.1152
+32,Aerolínea D,Mañana,Entre semana,Nacional,0,0,168,36.0,6.0,12.0,T-4F460D,J*** R****** O*****,GN***,0,0,0,-0.7336,2.0805,1.3434,-0.9684
+33,Aerolínea C,Noche,Entre semana,Internacional,0,1,86,35.0,7.0,19.0,T-4AD319,M***** R**** C*******,JM***,0,0,0,-0.2586,-0.8177,1.1773,-0.1152
+34,Aerolínea B,Tarde,Fin de semana,Nacional,1,0,98,21.0,7.0,33.0,T-34C1CA,E**** O***** O*****,CU***,0,0,0,0.6916,-0.3935,-1.149,-0.1152
+35,Aerolínea A,Tarde,Entre semana,Internacional,1,0,116,43.0,7.0,26.0,T-79DA08,A** L*** C***,SL***,0,0,1,0.2165,0.2426,2.5066,-0.1152
+36,Aerolínea D,Tarde,Entre semana,Internacional,1,0,125,32.0,7.0,46.0,T-AB407F,J*** L*** R****,AD***,0,0,0,1.5738,0.5607,0.6788,-0.1152
+37,Aerolínea B,Mañana,Fin de semana,Nacional,0,1,107,20.0,6.0,30.0,T-07F698,R*** C*** N******,SE***,0,0,0,0.488,-0.0755,-1.3152,-0.9684
+38,Aerolínea B,Tarde,Entre semana,Nacional,1,1,115,20.0,5.0,34.0,T-05425B,R*** O***** M******,MP***,0,0,0,0.7594,0.2073,-1.3152,-1.8216
+39,Aerolínea D,Tarde,Entre semana,Nacional,0,0,149,27.0,6.0,20.0,T-54FE21,C***** R**** M******,NJ***,0,0,0,-0.1907,1.409,-0.152,-0.9684
+40,Aerolínea A,Tarde,Entre semana,Nacional,0,1,180,33.0,8.0,15.0,T-4D597D,S**** L*** M******,VC***,0,0,0,-0.53,2.5046,0.8449,0.738
+41,Aerolínea C,Noche,Fin de semana,Internacional,0,0,120,31.0,7.0,32.0,T-408149,L**** C******* C*******,JP***,0,1,0,0.6237,0.384,0.5126,-0.1152
+42,Aerolínea A,Noche,Entre semana,Nacional,0,0,129,31.0,7.0,24.0,T-6E8EE5,M***** L*** O*****,MN***,0,0,0,0.0808,0.7021,0.5126,-0.1152
+43,Aerolínea A,Noche,Fin de semana,Nacional,1,0,105,22.0,2.0,93.0,T-691E36,P**** F***** M******,KB***,0,0,0,4.7635,-0.1461,-0.9829,-4.3813
+44,Aerolínea C,Tarde,Entre semana,Nacional,1,0,157,30.0,6.0,31.0,T-62159B,P**** L*** N******,UU***,0,0,0,0.5558,1.6917,0.3464,-0.9684
+45,Aerolínea A,Mañana,Entre semana,Nacional,0,0,105,31.0,8.0,14.0,T-7A98C5,A** C******* O*****,VA***,0,0,0,-0.5979,-0.1461,0.5126,0.738
+46,Aerolínea B,Mañana,Entre semana,Nacional,0,0,123,33.0,7.0,27.0,T-96CE3E,L*** O***** S****,HF***,0,1,0,0.2844,0.49,0.8449,-0.1152
+47,Aerolínea B,Tarde,Fin de semana,Internacional,0,0,77,22.0,6.0,20.0,T-AE952F,J*** V***** C***,SW***,0,0,0,-0.1907,-1.1358,-0.9829,-0.9684
+48,Aerolínea A,Mañana,Entre semana,Nacional,0,1,30,19.0,7.0,-4.0,T-311DBA,R*** T***** T*****,FE***,0,0,0,-1.8195,-2.7969,-1.4813,-0.1152
+49,Aerolínea C,Mañana,Entre semana,Internacional,0,0,176,38.0,7.0,24.0,T-1BFDFA,J**** M****** V*****,FT***,0,0,0,0.0808,2.3632,1.6757,-0.1152
+50,Aerolínea B,Mañana,Entre semana,Nacional,1,0,140,27.0,7.0,23.0,T-523279,L**** N****** T*****,TV***,0,0,0,0.0129,1.0909,-0.152,-0.1152
+51,Aerolínea B,Noche,Fin de semana,Internacional,0,1,135,35.0,7.0,21.0,T-D7607B,C***** N****** C***,SU***,0,0,0,-0.1228,0.9142,1.1773,-0.1152
+52,Aerolínea B,Mañana,Entre semana,Internacional,0,0,80,32.0,9.0,24.0,T-5C7DB4,M***** N****** N******,AT***,0,0,0,0.0808,-1.0297,0.6788,1.5913
+53,Aerolínea B,Mañana,Entre semana,Nacional,0,0,60,12.0,6.0,2.0,T-2C3DA2,J**** R****** M******,UB***,0,0,0,-1.4123,-1.7366,-2.6445,-0.9684
+54,Aerolínea B,Noche,Entre semana,Nacional,0,0,101,30.0,6.0,26.0,T-BC5B86,L**** C******* V*****,DP***,0,0,0,0.2165,-0.2875,0.3464,-0.9684
+55,Aerolínea B,Tarde,Entre semana,Internacional,0,1,112,27.0,8.0,13.0,T-F06E2B,R*** F***** T*****,VW***,0,0,0,-0.6658,0.1013,-0.152,0.738
+56,Aerolínea C,Noche,Entre semana,Nacional,0,0,130,28.0,6.0,28.0,T-59C5C1,M**** R**** S****,NP***,0,0,0,0.3522,0.7374,0.0141,-0.9684
+57,Aerolínea B,Tarde,Fin de semana,Internacional,0,0,108,30.0,8.0,22.0,T-87B02C,J*** N****** R******,JU***,0,0,0,-0.055,-0.0401,0.3464,0.738
+58,Aerolínea B,Noche,Fin de semana,Internacional,0,0,146,40.0,7.0,34.0,T-6E0A37,R*** C******* L***,JE***,0,0,0,0.7594,1.3029,2.0081,-0.1152
+59,Aerolínea A,Noche,Entre semana,Internacional,0,1,118,28.0,7.0,19.0,T-BFB58E,J**** M****** S****,VC***,1,0,0,-0.2586,0.3133,0.0141,-0.1152
+60,Aerolínea C,Tarde,Entre semana,Internacional,0,0,117,34.0,9.0,32.0,T-B103B4,M**** O***** V*****,LR***,0,0,0,0.6237,0.278,1.0111,1.5913
+61,Aerolínea B,Noche,Fin de semana,Nacional,0,0,143,35.0,6.0,29.0,T-902114,A** F***** C*******,BG***,0,0,0,0.4201,1.1969,1.1773,-0.9684
+62,Aerolínea A,Tarde,Entre semana,Nacional,0,0,88,34.0,7.0,24.0,T-175030,M***** F***** C***,EM***,0,0,0,0.0808,-0.747,1.0111,-0.1152
+63,Aerolínea B,Tarde,Fin de semana,Nacional,1,0,120,28.0,7.0,37.0,T-88D423,R*** C******* R****,AN***,1,0,0,0.963,0.384,0.0141,-0.1152
+64,Aerolínea A,Noche,Entre semana,Nacional,0,0,92,22.0,7.0,17.0,T-5C1A08,A** R****** C*******,TV***,0,0,0,-0.3943,-0.6056,-0.9829,-0.1152
+65,Aerolínea D,Tarde,Entre semana,Internacional,0,0,88,31.0,8.0,14.0,T-032B92,C***** N****** T*****,DC***,0,0,0,-0.5979,-0.747,0.5126,0.738
+66,Aerolínea D,Mañana,Entre semana,Nacional,1,0,153,36.0,8.0,26.0,T-A20676,J*** L*** O*****,WF***,0,0,0,0.2165,1.5503,1.3434,0.738
+67,Aerolínea A,Tarde,Entre semana,Nacional,0,0,141,31.0,7.0,33.0,T-CFD096,R*** F***** S****,MH***,0,0,0,0.6916,1.1262,0.5126,-0.1152
+68,Aerolínea B,Mañana,Entre semana,Internacional,1,1,124,30.0,8.0,16.0,T-3F54D0,L**** O***** O*****,MN***,0,0,0,-0.4622,0.5254,0.3464,0.738
+69,Aerolínea C,Noche,Entre semana,Internacional,1,1,147,28.0,3.0,108.0,T-52AF57,A** C******* T*****,HE***,1,0,0,5.7815,1.3383,0.0141,-3.5281
+70,Aerolínea A,Tarde,Entre semana,Nacional,0,0,119,28.0,7.0,17.0,T-A42EA1,J**** M****** M******,GB***,0,0,0,-0.3943,0.3487,0.0141,-0.1152
+71,Aerolínea B,Mañana,Entre semana,Internacional,0,1,148,30.0,10.0,9.0,T-A15CC0,L*** R**** C***,TB***,0,0,0,-0.9372,1.3736,0.3464,2.4445
+72,Aerolínea B,Noche,Entre semana,Internacional,0,0,83,18.0,7.0,16.0,T-7C8299,C***** S**** V*****,WD***,0,1,0,-0.4622,-0.9237,-1.6475,-0.1152
+73,Aerolínea C,Noche,Entre semana,Internacional,0,1,104,31.0,7.0,22.0,T-945911,A** V***** M******,WH***,0,1,0,-0.055,-0.1815,0.5126,-0.1152
+74,Aerolínea D,Noche,Fin de semana,Nacional,1,0,120,34.0,6.0,33.0,T-EAE61A,J*** N****** N******,TA***,0,0,0,0.6916,0.384,1.0111,-0.9684
+75,Aerolínea D,Tarde,Entre semana,Nacional,0,0,78,19.0,8.0,11.0,T-22C334,S**** R****** T*****,GE***,0,0,0,-0.8015,-1.1004,-1.4813,0.738
+76,Aerolínea B,Tarde,Fin de semana,Nacional,0,1,88,24.0,9.0,21.0,T-4BB890,R*** C******* N******,LC***,0,0,0,-0.1228,-0.747,-0.6505,1.5913
+77,Aerolínea A,Mañana,Fin de semana,Nacional,1,0,72,22.0,7.0,21.0,T-C051EC,J**** V***** R******,WN***,0,0,0,-0.1228,-1.3125,-0.9829,-0.1152
+78,Aerolínea D,Mañana,Fin de semana,Nacional,0,1,128,27.0,7.0,4.0,T-5C1A08,A** R****** C*******,TD***,0,0,0,-1.2766,0.6668,-0.152,-0.1152
+79,Aerolínea A,Mañana,Entre semana,Nacional,1,1,95,21.0,7.0,10.0,T-A1A69A,A** M****** C***,JB***,0,0,0,-0.8694,-0.4996,-1.149,-0.1152
+80,Aerolínea A,Tarde,Fin de semana,Nacional,0,1,116,26.0,8.0,10.0,T-58825F,A** R**** S****,FC***,0,0,0,-0.8694,0.2426,-0.3182,0.738
+81,Aerolínea A,Noche,Entre semana,Nacional,0,0,124,33.0,9.0,23.0,T-257C35,R*** V***** R****,VB***,0,0,0,0.0129,0.5254,0.8449,1.5913
+82,Aerolínea C,Mañana,Entre semana,Nacional,0,0,104,25.0,8.0,17.0,T-9C9993,M***** C*** M******,SE***,0,0,0,-0.3943,-0.1815,-0.4844,0.738
+83,Aerolínea B,Mañana,Entre semana,Internacional,0,0,109,29.0,7.0,10.0,T-EDB1DC,M**** R**** T*****,GR***,0,0,0,-0.8694,-0.0048,0.1803,-0.1152
+84,Aerolínea A,Tarde,Entre semana,Nacional,0,1,112,21.0,8.0,14.0,T-351A21,S**** C*** N******,FT***,0,0,0,-0.5979,0.1013,-1.149,0.738
+85,Aerolínea A,Noche,Entre semana,Nacional,1,1,121,31.0,4.0,96.0,T-76E975,E**** M****** O*****,RR***,0,0,0,4.9671,0.4193,0.5126,-2.6749
+86,Aerolínea B,Noche,Fin de semana,Internacional,1,0,148,33.0,4.0,42.0,T-9ADADA,R*** F***** C***,VA***,0,0,0,1.3023,1.3736,0.8449,-2.6749
+87,Aerolínea B,Noche,Entre semana,Internacional,0,1,76,27.0,8.0,14.0,T-7C0C05,L**** M****** R****,FG***,0,0,0,-0.5979,-1.1711,-0.152,0.738
+88,Aerolínea B,Noche,Entre semana,Nacional,0,1,111,20.0,7.0,19.0,T-B9D057,J**** F***** T*****,PS***,0,1,0,-0.2586,0.0659,-1.3152,-0.1152
+89,Aerolínea B,Tarde,Fin de semana,Nacional,0,1,73,12.0,8.0,12.0,T-C74D45,E**** C******* C***,GE***,0,0,0,-0.7336,-1.2771,-2.6445,0.738
+90,Aerolínea D,Noche,Entre semana,Internacional,0,0,151,35.0,6.0,25.0,T-399720,L*** O***** V*****,CV***,0,0,0,0.1486,1.4797,1.1773,-0.9684
+91,Aerolínea D,Tarde,Entre semana,Nacional,0,0,54,22.0,8.0,11.0,T-24B017,P**** F***** C*******,SM***,0,0,0,-0.8015,-1.9487,-0.9829,0.738
+92,Aerolínea A,Tarde,Entre semana,Nacional,0,0,113,33.0,7.0,21.0,T-36E171,M**** C*** T*****,NK***,0,0,0,-0.1228,0.1366,0.8449,-0.1152
+93,Aerolínea D,Noche,Fin de semana,Internacional,0,0,96,33.0,6.0,22.0,T-464261,J*** R****** F*****,GF***,0,0,0,-0.055,-0.4642,0.8449,-0.9684
+94,Aerolínea C,Tarde,Entre semana,Nacional,0,1,91,24.0,7.0,13.0,T-763A73,M**** O***** L***,RB***,0,1,0,-0.6658,-0.641,-0.6505,-0.1152
+95,Aerolínea B,Noche,Fin de semana,Nacional,0,1,130,17.0,7.0,25.0,T-67427E,J**** F***** F*****,HV***,0,0,0,0.1486,0.7374,-1.8137,-0.1152
+96,Aerolínea C,Tarde,Fin de semana,Internacional,0,1,124,32.0,6.0,18.0,T-7DCBFC,L*** M****** L***,WW***,0,0,0,-0.3264,0.5254,0.6788,-0.9684
+97,Aerolínea B,Mañana,Entre semana,Internacional,0,0,80,22.0,9.0,7.0,T-5F5B66,L*** M****** N******,EJ***,0,0,0,-1.073,-1.0297,-0.9829,1.5913
+98,Aerolínea D,Mañana,Entre semana,Nacional,0,1,122,24.0,9.0,22.0,T-A0D104,P**** R****** V*****,TW***,0,0,0,-0.055,0.4547,-0.6505,1.5913
+99,Aerolínea A,Tarde,Entre semana,Nacional,0,0,117,36.0,6.0,18.0,T-F48D91,L**** L*** V*****,HR***,0,0,0,-0.3264,0.278,1.3434,-0.9684
+100,Aerolínea B,Noche,Entre semana,Nacional,0,1,86,26.0,6.0,31.0,T-87F381,E**** V***** S****,TK***,0,0,0,0.5558,-0.8177,-0.3182,-0.9684
+101,Aerolínea C,Noche,Fin de semana,Nacional,0,0,65,18.0,7.0,28.0,T-B996FD,L**** V***** T*****,RA***,0,0,0,0.3522,-1.5599,-1.6475,-0.1152
+102,Aerolínea A,Mañana,Entre semana,Nacional,0,0,132,29.0,8.0,9.0,T-BD6E6D,J*** C******* F*****,NW***,0,0,0,-0.9372,0.8081,0.1803,0.738
+103,Aerolínea B,Mañana,Fin de semana,Internacional,0,1,129,34.0,6.0,11.0,T-6B1894,L**** F***** R****,EB***,0,0,0,-0.8015,0.7021,1.0111,-0.9684
+104,Aerolínea B,Tarde,Entre semana,Nacional,0,0,124,29.0,6.0,20.0,T-6F2F8D,J**** C*** O*****,SP***,0,0,0,-0.1907,0.5254,0.1803,-0.9684
+105,Aerolínea C,Mañana,Entre semana,Nacional,1,0,93,25.0,10.0,20.0,T-706A96,L*** N****** C***,NM***,0,0,0,-0.1907,-0.5703,-0.4844,2.4445
+106,Aerolínea A,Mañana,Entre semana,Nacional,0,0,144,27.0,7.0,16.0,T-3C0376,L*** C*** T*****,HC***,0,0,0,-0.4622,1.2322,-0.152,-0.1152
+107,Aerolínea B,Tarde,Entre semana,Nacional,1,0,180,28.0,6.0,33.0,T-3301D3,C***** S**** T*****,VT***,1,0,0,0.6916,2.5046,0.0141,-0.9684
+108,Aerolínea D,Tarde,Entre semana,Nacional,0,1,113,28.0,9.0,8.0,T-098EEB,M**** F***** L***,TF***,0,0,0,-1.0051,0.1366,0.0141,1.5913
+109,Aerolínea B,Tarde,Entre semana,Nacional,0,0,124,26.0,7.0,18.0,T-362A94,P**** C*** L***,DL***,0,0,0,-0.3264,0.5254,-0.3182,-0.1152
+110,Aerolínea A,Mañana,Fin de semana,Nacional,0,1,84,14.0,7.0,10.0,T-160EE3,J**** T***** T*****,CW***,0,0,0,-0.8694,-0.8884,-2.3121,-0.1152
+111,Aerolínea C,Mañana,Entre semana,Nacional,1,0,84,28.0,7.0,29.0,T-963EA9,E**** C******* C*******,DC***,1,1,0,0.4201,-0.8884,0.0141,-0.1152
+112,Aerolínea A,Noche,Entre semana,Internacional,1,0,160,35.0,4.0,99.0,T-098EEB,M**** F***** L***,SE***,0,0,0,5.1707,1.7977,1.1773,-2.6749
+113,Aerolínea C,Tarde,Fin de semana,Nacional,0,0,175,37.0,6.0,44.0,T-3B6639,L*** C******* N******,DJ***,0,0,0,1.4381,2.3279,1.5096,-0.9684
+114,Aerolínea A,Noche,Entre semana,Internacional,0,0,101,27.0,9.0,19.0,T-93F7C8,R*** N****** T*****,DR***,0,0,0,-0.2586,-0.2875,-0.152,1.5913
+115,Aerolínea A,Noche,Entre semana,Nacional,0,0,89,22.0,7.0,18.0,T-F5942B,L*** C******* C*******,AB***,0,0,0,-0.3264,-0.7116,-0.9829,-0.1152
+116,Aerolínea A,Mañana,Fin de semana,Nacional,1,1,81,25.0,9.0,13.0,T-910BE4,M**** T***** O*****,VE***,0,0,0,-0.6658,-0.9944,-0.4844,1.5913
+117,Aerolínea A,Tarde,Entre semana,Internacional,1,1,90,25.0,8.0,20.0,T-055E7C,L**** L*** R******,PC***,0,0,0,-0.1907,-0.6763,-0.4844,0.738
+118,Aerolínea B,Tarde,Entre semana,Nacional,0,0,109,31.0,7.0,21.0,T-DF73E7,E**** R**** N******,VV***,0,0,0,-0.1228,-0.0048,0.5126,-0.1152
+119,Aerolínea A,Mañana,Entre semana,Nacional,0,0,71,26.0,7.0,16.0,T-9F236D,J*** T***** F*****,EJ***,0,1,0,-0.4622,-1.3478,-0.3182,-0.1152
+120,Aerolínea B,Mañana,Entre semana,Nacional,0,0,87,23.0,8.0,7.0,T-6CA1C2,A** L*** T*****,GB***,0,0,0,-1.073,-0.7823,-0.8167,0.738
+121,Aerolínea C,Noche,Fin de semana,Internacional,0,0,136,36.0,7.0,35.0,T-934473,A** F***** N******,AM***,0,0,0,0.8273,0.9495,1.3434,-0.1152
+122,Aerolínea D,Noche,Fin de semana,Nacional,0,1,103,27.0,6.0,27.0,T-4DA30C,M**** F***** S****,EB***,0,0,0,0.2844,-0.2168,-0.152,-0.9684
+123,Aerolínea B,Tarde,Fin de semana,Internacional,0,0,84,34.0,7.0,21.0,T-58AA7E,E**** C******* N******,NV***,0,0,0,-0.1228,-0.8884,1.0111,-0.1152
+124,Aerolínea A,Noche,Entre semana,Internacional,0,1,73,23.0,7.0,14.0,T-BB4E72,J**** R**** S****,BC***,0,0,0,-0.5979,-1.2771,-0.8167,-0.1152
+125,Aerolínea A,Tarde,Entre semana,Internacional,0,1,139,32.0,9.0,11.0,T-75F926,M**** M****** F*****,GB***,0,0,0,-0.8015,1.0555,0.6788,1.5913
+126,Aerolínea A,Noche,Entre semana,Internacional,0,1,76,21.0,9.0,9.0,T-AE65F8,P**** C******* O*****,AW***,0,0,0,-0.9372,-1.1711,-1.149,1.5913
+127,Aerolínea C,Mañana,Fin de semana,Internacional,1,0,103,34.0,7.0,39.0,T-059E12,L**** R**** S****,MV***,0,0,0,1.0987,-0.2168,1.0111,-0.1152
+128,Aerolínea C,Tarde,Fin de semana,Nacional,0,0,137,32.0,8.0,26.0,T-BDDE0B,L**** R****** N******,VG***,0,0,0,0.2165,0.9848,0.6788,0.738
+129,Aerolínea B,Noche,Entre semana,Nacional,0,0,124,24.0,7.0,50.0,T-DF7AAE,E**** O***** L***,BG***,0,0,0,1.8453,0.5254,-0.6505,-0.1152
+130,Aerolínea B,Noche,Fin de semana,Nacional,0,0,116,27.0,9.0,24.0,T-F77E8A,L**** F***** N******,WU***,0,0,0,0.0808,0.2426,-0.152,1.5913
+131,Aerolínea D,Mañana,Fin de semana,Nacional,0,0,116,28.0,7.0,19.0,T-853610,L*** N****** T*****,JG***,0,0,0,-0.2586,0.2426,0.0141,-0.1152
+132,Aerolínea C,Noche,Fin de semana,Nacional,0,0,79,22.0,6.0,28.0,T-9BCFE8,C***** V***** M******,MA***,0,0,0,0.3522,-1.0651,-0.9829,-0.9684
+133,Aerolínea C,Tarde,Entre semana,Nacional,1,0,86,22.0,7.0,29.0,T-3D904F,S**** S**** L***,ND***,0,0,0,0.4201,-0.8177,-0.9829,-0.1152
+134,Aerolínea D,Tarde,Fin de semana,Nacional,0,0,94,20.0,9.0,14.0,T-C57066,C***** T***** O*****,SN***,0,0,0,-0.5979,-0.5349,-1.3152,1.5913
+135,Aerolínea A,Noche,Fin de semana,Nacional,1,0,30,19.0,6.0,26.0,T-D3ADE0,E**** O***** C*******,BG***,0,0,0,0.2165,-2.7969,-1.4813,-0.9684
+136,Aerolínea C,Tarde,Entre semana,Nacional,0,1,95,22.0,7.0,12.0,T-B9AF32,A** S**** V*****,RN***,0,0,0,-0.7336,-0.4996,-0.9829,-0.1152
+137,Aerolínea C,Noche,Entre semana,Nacional,0,0,105,31.0,7.0,34.0,T-264D6B,C***** N****** C*******,TC***,0,0,0,0.7594,-0.1461,0.5126,-0.1152
+138,Aerolínea C,Tarde,Entre semana,Nacional,0,0,105,27.0,6.0,28.0,T-3CB9EC,C***** C*** R******,JW***,0,0,0,0.3522,-0.1461,-0.152,-0.9684
+139,Aerolínea A,Noche,Fin de semana,Internacional,0,0,104,35.0,8.0,24.0,T-C4EC7F,L*** L*** M******,MJ***,0,0,0,0.0808,-0.1815,1.1773,0.738
+140,Aerolínea C,Noche,Entre semana,Nacional,0,1,114,21.0,8.0,20.0,T-F9A8F9,M***** N****** O*****,FK***,0,0,0,-0.1907,0.1719,-1.149,0.738
+141,Aerolínea B,Noche,Entre semana,Internacional,0,1,116,31.0,7.0,39.0,T-1AE96C,J**** C*** V*****,MC***,0,0,0,1.0987,0.2426,0.5126,-0.1152
+142,Aerolínea B,Noche,Fin de semana,Nacional,0,0,156,36.0,7.0,29.0,T-5411F5,A** T***** N******,CD***,0,0,0,0.4201,1.6564,1.3434,-0.1152
+143,Aerolínea A,Mañana,Fin de semana,Nacional,0,0,112,31.0,8.0,12.0,T-AF665C,J*** S**** R****,RU***,0,0,0,-0.7336,0.1013,0.5126,0.738
+144,Aerolínea B,Tarde,Entre semana,Nacional,1,1,133,27.0,6.0,20.0,T-ABA864,A** R****** V*****,FF***,0,0,0,-0.1907,0.8435,-0.152,-0.9684
+145,Aerolínea D,Noche,Fin de semana,Nacional,1,0,90,28.0,6.0,42.0,T-475B98,M***** C******* V*****,WU***,1,0,0,1.3023,-0.6763,0.0141,-0.9684
+146,Aerolínea A,Tarde,Entre semana,Nacional,1,0,117,28.0,7.0,33.0,T-289A5B,M**** F***** N******,GW***,1,1,0,0.6916,0.278,0.0141,-0.1152
+147,Aerolínea A,Tarde,Entre semana,Internacional,0,0,116,32.0,7.0,17.0,T-35A3F5,E**** R**** R******,UR***,0,0,0,-0.3943,0.2426,0.6788,-0.1152
+148,Aerolínea B,Mañana,Entre semana,Nacional,1,0,101,43.0,7.0,17.0,T-1D8ACF,P**** F***** S****,MV***,0,0,1,-0.3943,-0.2875,2.5066,-0.1152
+149,Aerolínea A,Mañana,Entre semana,Nacional,0,1,57,18.0,9.0,-3.0,T-85D5A4,L**** F***** M******,NB***,0,0,0,-1.7516,-1.8426,-1.6475,1.5913
+150,Aerolínea A,Noche,Fin de semana,Internacional,0,0,68,28.0,6.0,22.0,T-83F6BE,C***** S**** O*****,CW***,0,0,0,-0.055,-1.4539,0.0141,-0.9684
+151,Aerolínea D,Mañana,Fin de semana,Nacional,0,0,121,27.0,10.0,11.0,T-CB9BFD,L*** F***** R******,CM***,0,0,0,-0.8015,0.4193,-0.152,2.4445
+152,Aerolínea A,Noche,Entre semana,Nacional,1,0,106,29.0,8.0,31.0,T-2318D2,A** R****** S****,HK***,0,0,0,0.5558,-0.1108,0.1803,0.738
+153,Aerolínea B,Mañana,Entre semana,Internacional,0,0,101,35.0,6.0,27.0,T-5D7892,R*** T***** V*****,DV***,0,0,0,0.2844,-0.2875,1.1773,-0.9684
+154,Aerolínea A,Tarde,Fin de semana,Nacional,0,0,88,25.0,6.0,16.0,T-EBD585,R*** R**** N******,UV***,0,0,0,-0.4622,-0.747,-0.4844,-0.9684
+155,Aerolínea C,Mañana,Entre semana,Nacional,0,0,111,32.0,6.0,17.0,T-9BD135,S**** R****** O*****,HJ***,0,0,0,-0.3943,0.0659,0.6788,-0.9684
+156,Aerolínea A,Tarde,Fin de semana,Nacional,1,1,125,28.0,8.0,22.0,T-FC190F,J**** R****** N******,TE***,1,0,0,-0.055,0.5607,0.0141,0.738
+157,Aerolínea C,Mañana,Entre semana,Internacional,0,1,164,34.0,6.0,17.0,T-52AF57,A** C******* T*****,RP***,0,0,0,-0.3943,1.9391,1.0111,-0.9684
+158,Aerolínea B,Tarde,Entre semana,Internacional,0,0,108,38.0,7.0,23.0,T-4D3FA1,A** R****** T*****,TW***,0,0,0,0.0129,-0.0401,1.6757,-0.1152
+159,Aerolínea A,Mañana,Entre semana,Internacional,1,1,103,31.0,8.0,21.0,T-6CA1C2,A** L*** T*****,MF***,0,0,0,-0.1228,-0.2168,0.5126,0.738
+160,Aerolínea C,Tarde,Entre semana,Internacional,1,0,116,33.0,7.0,29.0,T-CA3476,L*** S**** F*****,RE***,0,0,0,0.4201,0.2426,0.8449,-0.1152
+161,Aerolínea B,Tarde,Fin de semana,Internacional,0,1,143,26.0,8.0,23.0,T-E4C622,P**** R****** F*****,KJ***,0,0,0,0.0129,1.1969,-0.3182,0.738
+162,Aerolínea B,Mañana,Entre semana,Internacional,0,1,177,32.0,6.0,17.0,T-C08358,J*** S**** C***,GW***,0,0,0,-0.3943,2.3986,0.6788,-0.9684
+163,Aerolínea A,Noche,Entre semana,Nacional,1,1,125,20.0,8.0,27.0,T-840763,J**** F***** R******,LE***,0,0,0,0.2844,0.5607,-1.3152,0.738
+164,Aerolínea C,Noche,Fin de semana,Nacional,1,1,65,20.0,8.0,32.0,T-E9990C,M***** L*** R****,GS***,0,0,0,0.6237,-1.5599,-1.3152,0.738
+165,Aerolínea B,Noche,Entre semana,Internacional,0,1,109,29.0,9.0,15.0,T-D864C0,P**** M****** L***,KT***,0,0,0,-0.53,-0.0048,0.1803,1.5913
+166,Aerolínea A,Tarde,Entre semana,Nacional,0,0,75,26.0,8.0,20.0,T-E910D3,J**** L*** T*****,RE***,0,0,0,-0.1907,-1.2064,-0.3182,0.738
+167,Aerolínea D,Noche,Fin de semana,Nacional,0,1,80,26.0,6.0,13.0,T-F20AEF,A** F***** O*****,GA***,0,0,0,-0.6658,-1.0297,-0.3182,-0.9684
+168,Aerolínea A,Mañana,Entre semana,Internacional,1,0,163,32.0,7.0,23.0,T-811045,L*** O***** N******,DK***,0,1,0,0.0129,1.9038,0.6788,-0.1152
+169,Aerolínea A,Noche,Entre semana,Nacional,0,1,98,18.0,8.0,17.0,T-8EE8C9,L*** C******* C***,HM***,0,0,0,-0.3943,-0.3935,-1.6475,0.738
+170,Aerolínea B,Mañana,Fin de semana,Nacional,0,0,87,22.0,9.0,20.0,T-6F9B81,P**** S**** N******,VK***,0,0,0,-0.1907,-0.7823,-0.9829,1.5913
+171,Aerolínea A,Tarde,Fin de semana,Internacional,0,0,150,39.0,6.0,27.0,T-E17B1D,P**** O***** R******,FE***,0,0,0,0.2844,1.4443,1.8419,-0.9684
+172,Aerolínea A,Mañana,Fin de semana,Nacional,0,0,111,29.0,6.0,23.0,T-B0F45E,E**** L*** O*****,NU***,0,0,0,0.0129,0.0659,0.1803,-0.9684
+173,Aerolínea B,Noche,Entre semana,Nacional,0,0,75,20.0,8.0,17.0,T-E97E49,P**** C******* N******,EF***,0,0,0,-0.3943,-1.2064,-1.3152,0.738
+174,Aerolínea D,Tarde,Entre semana,Nacional,1,0,111,25.0,8.0,24.0,T-C9166D,E**** T***** V*****,JD***,0,0,0,0.0808,0.0659,-0.4844,0.738
+175,Aerolínea D,Noche,Entre semana,Nacional,0,0,67,24.0,8.0,29.0,T-6CE0B3,J*** F***** T*****,ML***,0,0,0,0.4201,-1.4892,-0.6505,0.738
+176,Aerolínea A,Mañana,Entre semana,Nacional,0,1,83,28.0,6.0,14.0,T-F838CF,S**** S**** R******,MM***,1,0,0,-0.5979,-0.9237,0.0141,-0.9684
+177,Aerolínea D,Noche,Entre semana,Nacional,0,0,115,33.0,7.0,20.0,T-A30F4E,C***** R****** F*****,FV***,0,0,0,-0.1907,0.2073,0.8449,-0.1152
+178,Aerolínea A,Tarde,Entre semana,Nacional,0,0,33,16.0,7.0,21.0,T-3B1E1B,M**** C*** M******,WP***,0,0,0,-0.1228,-2.6909,-1.9798,-0.1152
+179,Aerolínea C,Mañana,Entre semana,Internacional,0,1,130,31.0,8.0,12.0,T-232536,R*** O***** O*****,EL***,0,0,0,-0.7336,0.7374,0.5126,0.738
+180,Aerolínea A,Tarde,Fin de semana,Internacional,0,1,117,26.0,7.0,13.0,T-1A0014,A** O***** N******,AK***,0,1,0,-0.6658,0.278,-0.3182,-0.1152
+181,Aerolínea C,Mañana,Entre semana,Nacional,0,1,134,33.0,7.0,14.0,T-182A09,M**** M****** N******,DR***,0,0,0,-0.5979,0.8788,0.8449,-0.1152
+182,Aerolínea C,Tarde,Entre semana,Nacional,0,0,97,31.0,6.0,25.0,T-DBB852,M**** R****** C*******,BV***,0,0,0,0.1486,-0.4289,0.5126,-0.9684
+183,Aerolínea D,Tarde,Entre semana,Internacional,0,0,122,35.0,7.0,31.0,T-78B74D,M**** C******* C***,HB***,0,0,0,0.5558,0.4547,1.1773,-0.1152
+184,Aerolínea D,Mañana,Entre semana,Nacional,1,0,80,28.0,7.0,17.0,T-20FB1A,J**** V***** V*****,JK***,0,0,0,-0.3943,-1.0297,0.0141,-0.1152
+185,Aerolínea A,Tarde,Entre semana,Nacional,0,0,82,30.0,7.0,15.0,T-E80C39,S**** M****** M******,MB***,0,0,0,-0.53,-0.959,0.3464,-0.1152
+186,Aerolínea B,Mañana,Entre semana,Internacional,0,0,112,38.0,7.0,19.0,T-0EF515,L*** R**** F*****,WM***,0,0,0,-0.2586,0.1013,1.6757,-0.1152
+187,Aerolínea C,Mañana,Entre semana,Internacional,1,0,110,39.0,7.0,40.0,T-22B0B0,P**** M****** O*****,DD***,0,0,0,1.1666,0.0306,1.8419,-0.1152
+188,Aerolínea A,Noche,Fin de semana,Internacional,0,0,109,29.0,6.0,37.0,T-600C88,R*** O***** L***,SC***,0,0,0,0.963,-0.0048,0.1803,-0.9684
+189,Aerolínea C,Tarde,Entre semana,Nacional,0,0,150,30.0,7.0,24.0,T-BC5B86,L**** C******* V*****,PT***,0,0,0,0.0808,1.4443,0.3464,-0.1152
+190,Aerolínea A,Mañana,Entre semana,Nacional,0,1,101,29.0,7.0,2.0,T-F5F4B5,E**** C******* V*****,VD***,0,0,0,-1.4123,-0.2875,0.1803,-0.1152
+191,Aerolínea A,Noche,Entre semana,Nacional,0,0,123,28.0,8.0,23.0,T-1AEFA1,J*** M****** S****,JN***,0,0,0,0.0129,0.49,0.0141,0.738
+192,Aerolínea B,Tarde,Entre semana,Nacional,0,0,120,22.0,7.0,17.0,T-A83030,P**** C******* F*****,MM***,0,0,0,-0.3943,0.384,-0.9829,-0.1152
+193,Aerolínea B,Tarde,Fin de semana,Nacional,0,0,114,27.0,8.0,20.0,T-6176C8,J*** C******* L***,DK***,0,0,0,-0.1907,0.1719,-0.152,0.738
+194,Aerolínea B,Tarde,Entre semana,Nacional,0,1,122,31.0,8.0,17.0,T-43B2C8,S**** O***** N******,FC***,0,0,0,-0.3943,0.4547,0.5126,0.738
+195,Aerolínea B,Tarde,Entre semana,Internacional,1,1,58,21.0,7.0,23.0,T-F5199F,J*** S**** L***,WN***,0,0,0,0.0129,-1.8073,-1.149,-0.1152
+196,Aerolínea B,Tarde,Entre semana,Nacional,0,0,93,29.0,7.0,20.0,T-840763,J**** F***** R******,AK***,0,0,0,-0.1907,-0.5703,0.1803,-0.1152
+197,Aerolínea D,Mañana,Fin de semana,Nacional,0,0,142,33.0,8.0,15.0,T-F32563,M**** O***** N******,WW***,0,0,0,-0.53,1.1616,0.8449,0.738
+198,Aerolínea A,Noche,Entre semana,Internacional,1,1,101,23.0,7.0,20.0,T-421D5D,L*** M****** T*****,JJ***,0,0,0,-0.1907,-0.2875,-0.8167,-0.1152
+199,Aerolínea A,Tarde,Fin de semana,Nacional,0,1,130,29.0,8.0,27.0,T-EC8C4B,A** M****** R******,WA***,0,0,0,0.2844,0.7374,0.1803,0.738
+200,Aerolínea B,Tarde,Entre semana,Nacional,0,1,124,27.0,7.0,11.0,T-D0C5A8,E**** C*** N******,HV***,0,0,0,-0.8015,0.5254,-0.152,-0.1152
